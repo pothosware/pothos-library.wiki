@@ -1,0 +1,1 @@
+![wide logo](https://raw.githubusercontent.com/wiki/pothosware/pothos/images/wide_logo_pothosware.png)
