@@ -1,15 +1,134 @@
+
+
 .. contents:: Blocks coding guide table of contents
+
+---------------------------------------------------------------------
+Terminology
+---------------------------------------------------------------------
+
+* **Block** - a customizable worker unit that consumes and produces data
+* **Connection** - a path of data flow from producer to consumer
+* **Topology** - a collection of blocks and connections that perform useful work
+* **Input port** - an endpoint on a block that accepts data from connections
+* **Output port** - an endpoint on a block that provides data to connections
+* **Stream** - a flow of data elements that is continuous (without bounds)
+* **Buffer** - a pointer to memory and length that composes part of a stream
+* **Label** - a decoration or metadata associated with a particular stream element
+* **Message** - aribtrary and discontinuous data that is asynchronous to a stream
 
 ---------------------------------------------------------------------
 Creating a new block
 ---------------------------------------------------------------------
 
+::
+
+    /***********************************************************************
+     * |PothosDoc ................
+     *
+     * Please read the following wiki page about block descriptions:
+     * https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
+     *
+     **********************************************************************/
+    class MyBlock : public Pothos::Block
+    {
+        MyBlock(args...)
+        {
+            //setup ports here
+            //register calls here
+        }
+
+        static Block *make(args...)
+        {
+            return new MyBlock(args...);
+        }
+
+        void work(void)
+        {
+            //do work here
+        }
+    };
+
+    static Pothos::BlockRegistry registerMyBlock(
+        "/path/to/my_block", &MyBlock::make);
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Call registry
+^^^^^^^^^^^^^^^^^^^^^^^
+
+The call registry allows a block to register its public class methods into the system.
+Once registered, these methods can be accessed in a programtic way.
+Which is important because doing so enables the following:
+
+* Blocks can be treated as generic/opaque objects
+* Blocks can be configured as a remote object
+* Blocks can be configured in a language binding
+
+Example:
+::
+
+    class MyBlock : public Pothos::Block
+    {
+    public:
+        MyBlock(args...)
+        {
+            this->registerCall(POTHOS_FCN_TUPLE(MyBlock, getFoo));
+            this->registerCall(POTHOS_FCN_TUPLE(MyBlock, setBar));
+            this->registerCall(POTHOS_FCN_TUPLE(MyBlock, doBaz));
+        }
+
+        int getFoo(void) const;
+        void setBar(bool bar);
+        bool doBaz(const std::string &what, unsigned arg);
+    };
+
+**Note:** POTHOS_FCN_TUPLE() is a convenience macro.
+Using POTHOS_FCN_TUPLE(MyClass, myMethod) is equivalent to
+"myMethod", &MyClass::myMethod.
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Block registry
+^^^^^^^^^^^^^^^^^^^^^^^
+
+
+
 ^^^^^^^^^^^^^^^^^^^^^^^
 Allocating ports
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+**Create ports only at constructor time:**
+Input and output ports are allocated by the setupInput() and setupOutput() calls.
+The setupInput() and setupOutput() calls should only be called at constructor time.
+
+**Integer port names identical to indexed port:**
+Ports can be named, or referred to via an integer index.
+A port string name which is parsable to an unsigned integer is identical to using that unsigned integer.
+Therefore 0 and "0" refer to the same port.
+
+**Separate name pools for inputs and outputs:**
+The names of input and output ports do not overlap.
+Therfore an input port named "x" is in no way related to an output port of the same name.
+
+**Streaming elements and port data types:**
+The second argument to setupInput() and setupOutput() is the data type descriptor for a stream element.
+When not specified, this defaults to "byte" or 1 byte per element.
+Ports that are not intended for streaming data can ignore this data type argument.
+
+Example:
+::
+
+    class MyBlock : public Pothos::Block
+    {
+    public:
+        MyBlock(args...)
+        {
+            this->setupInput(0, typeid(float));
+            this->setupInput("msg0");
+            this->setupOutput("0", "int");
+        }
+    };
+
 ^^^^^^^^^^^^^^^^^^^^^^^
-Block registry
+Accessing ports
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 ---------------------------------------------------------------------
