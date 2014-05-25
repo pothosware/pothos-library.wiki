@@ -63,4 +63,7 @@ More information
 -------------------------------------------------
 The serialization library is actually far more extensible and complete than this tutorial can show.
 The Pothos serialization library is nothing more than Boost serialization transplanted and renamed.
-To learn more, visit the tutorial for the Boost serialization, and simply substitute namespace "boost" for "Pothos": http://www.boost.org/doc/libs/1_55_0/libs/serialization/doc/tutorial.html
+To learn more, visit the tutorial for the Boost serialization, and simply substitute namespace "boost" for "Pothos".
+
+* Boost serialization tutorial: http://www.boost.org/doc/libs/1_55_0/libs/serialization/doc/tutorial.html
+* More about Pothos Serialization: https://github.com/pothosware/pothos-serialization/blob/master/README.md
