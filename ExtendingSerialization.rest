@@ -1,8 +1,14 @@
+.. contents:: Extending serialization table of contents
+
+-------------------------------------------------
+Motivation
+-------------------------------------------------
+
 The Pothos::Object container class supports serialization and deserialization of arbitrary data types. Any Object can potentially be serialized into a memory buffer, and that buffer deserialized back into a Object. This allows remote objects to be configured and to communicate across a network link.
 
 The most common data types are supported by default. Mainly booleans, numbers, strings, and common containers of objects like vectors and dictionaries. Also, many of the Pothos library data types are supported as well such as Pothos::BufferChunk and Pothos::DType.
 
-Suppose the user creates a new data type that is either 1) used as a parameter to a Block's constructor, 2) used as a parameter or return type in a Block's call, 3) output by a Block as a message or label, or 4) just used in some other form of registered class: This guide will show you how to add serialization for that new data type.
+Suppose the user creates a new data type that is either 1) used as a parameter to a Block's constructor, 2) used as a parameter or return type in a Block's call, 3) output by a Block as a message or label, or 4) just used in some other form of registered class: This guide will show you how to add serialization support for that type.
 
 -------------------------------------------------
 Extending by example
@@ -52,9 +58,9 @@ In a C++ file we have the following:
     POTHOS_SERIALIZATION_SPLIT_FREE(FooBar)
     POTHOS_OBJECT_SERIALIZE(FooBar) //registers new Object serialization
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Build and installing
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+-------------------------------------------------
+Building and installing
+-------------------------------------------------
 
 The C++ source above should be included in the SOURCES list passed to the CMake function POTHOS_MODULE_UTIL(). As long as the module is built and installed, Pothos will load it, and the serialization will be available at runtime.
 
