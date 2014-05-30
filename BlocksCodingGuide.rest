@@ -170,6 +170,74 @@ Posting output messages
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 ---------------------------------------------------------------------
+Signals and slots API
+---------------------------------------------------------------------
+
+Signals and slots allow blocks to interact in a programitic way for the purposes of configuration.
+A signal is something that a block can emit to indicate that an event or change occured.
+A slot is a handler function within a block to deal with a signal event.
+Signals and slots are connected within a topology to subscribe one or more slots to a signal.
+
+* Read more about signals and slots: https://en.wikipedia.org/wiki/Signals_and_slots
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Creating a signal
+^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    class MySignalBlock : public Pothos::Block
+    {
+    public:
+        MySignalBlock(args...)
+        {
+            this->setupSignal("eventOccured");
+        }
+
+        void work(void)
+        {
+            //emit signal takes a signal name, and any number of arguments
+            this->emitSignal("eventOccured", 1234, "example");
+        }
+    };
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Creating a slot
+^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    class MySlotBlock : public Pothos::Block
+    {
+    public:
+        MySlotBlock(args...)
+        {
+            this->registerCall(POTHOS_FUNCTION_TUPLE(MySlotBlock, eventHandler));
+        }
+
+        //The handler needs to handle the same number of arguments
+        //and the same argument types as the signal emitter.
+        void eventHandler(const int foo, const std::string &bar)
+        {
+            //handle here...
+        ]
+    };
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Connecting
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Connecting a signal to a slot is no different than connecting an output port to an input port:
+
+::
+
+    auto mySlotBlock = ...;
+    auto mySignalBlock = ...;
+
+    Pothos::Topology t;
+    t.connect(mySignalBlock, "eventOccured", mySlotBlock, "eventHandler");
+
+---------------------------------------------------------------------
 DMA API
 ---------------------------------------------------------------------
 
