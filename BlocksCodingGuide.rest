@@ -1,5 +1,4 @@
 
-
 .. contents:: Blocks coding guide table of contents
 
 ---------------------------------------------------------------------
@@ -220,7 +219,7 @@ Creating a slot
         void eventHandler(const int foo, const std::string &bar)
         {
             //handle here...
-        ]
+        }
     };
 
 ^^^^^^^^^^^^^^^^^^^^^^^
