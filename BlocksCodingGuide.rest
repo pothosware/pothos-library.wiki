@@ -1,4 +1,3 @@
-
 .. contents:: Blocks coding guide table of contents
 
 ---------------------------------------------------------------------
@@ -190,7 +189,7 @@ Creating a signal
     public:
         MySignalBlock(args...)
         {
-            this->setupSignal("eventOccured");
+            this->registerSignal("eventOccured");
         }
 
         void work(void)
