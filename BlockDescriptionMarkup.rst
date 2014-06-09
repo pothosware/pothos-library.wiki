@@ -70,7 +70,7 @@ The JSON markup is the intermediate format that stores all of the block descript
                 "args" : [
                     "paramKey2"
                 ],
-                "name" : "paramKey2"
+                "name" : "setParam2"
             }
         ],
         "categories" : [
