@@ -236,7 +236,7 @@ Connecting a signal to a slot is no different than connecting an output port to 
     t.connect(mySignalBlock, "eventOccured", mySlotBlock, "eventHandler");
 
 ---------------------------------------------------------------------
-Buffer API
+Buffer access API
 ---------------------------------------------------------------------
 
 The buffer API allows the user to get direct access to the input and output buffer objects.
@@ -307,12 +307,135 @@ For best practice, only pop the number of bytes actually used from the buffer fo
     }
 
 ---------------------------------------------------------------------
-DMA API
+Buffer resource API (DMA)
 ---------------------------------------------------------------------
 
-^^^^^^^^^^^^^^^^^^^^^^^
+The buffer resource API allows a block to customize the buffer resources used in the input and output streams.
+Processing blocks may need to customize their streaming memory resources for a variety of reasons, such as:
+
+* Controling size of a buffer slab presented to the in/output port.
+* Using circular/contiguous buffers vs discontiguous memory slabs.
+* Using buffer memory allocated from a device node such as mmap().
+
+The custom buffer memory allows a block to integrate with DMA device such as a PCIe DSP, GPU, or Zync FPGA.
+The memory buffers allocated for the DMA device can be used directly with the input and output streams
+to support zero-copy interconnections between processing blocks.
+
+See the Pothos OpenCl project page for a good example of this feature:
+https://github.com/pothosware/pothos-opencl
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Specifying the domain
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The last argument to setupInput() and setupOutput() is the name of a memory domain.
+This domain string is used to advertise to the topology that this port interacts with specially allocated memory.
+The domain string is an arbitrary string created by the user that should represent the DMA device.
+In practice, this domain string is passed into the custom buffer manager calls in the next section
+to allow the calls to determine if and how the memory domain will be interacted with.
+
+::
+
+    class MyDMABlock : public Pothos::Block
+    {
+    public:
+        MyDMABlock(args...)
+        {
+            this->setupInput("0", "int32", "ACME_DSP0");
+            this->setupOutput("0", "int32", "ACME_DSP0");
+        }
+    };
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Custom buffer managers
-^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A BufferManager manages a pool of pre-allocated buffers, providing buffer resources to an OutputPort.
+The resources will be passed to downstream blocks and returned to the manager when all copies dereference.
+A BufferManager can handle allocating memory for a DMA device, and performing DMA read/writes.
+
+A custom buffer manager can be created by inheriting from Pothos::BufferManager,
+and overloading, init(), empty(), front(), pop(), and push().
+These overloaded methods allow for interaction with the execution engine.
+
+::
+
+    class MyCustomBufferManager : public Pothos::BufferManager
+    {
+    public:
+        MyCustomBufferManager(userProvidedArgs)
+        {
+            //store args, but do not allocate here
+            //use init() for allocation operation
+        }
+
+        void init(const Pothos::BufferManagerArgs &args)
+        {
+            //do allocation here
+            //the args can be used to hint number of buffer and size,
+            //or the user can do something custom
+        }
+
+        bool empty(void) const
+        {
+            //does the manager have available buffers?
+        }
+
+        const Pothos::ManagedBuffer &front(void) const
+        {
+            //access to an available buffer
+        }
+
+        void pop(const size_t numBytes)
+        {
+            //called to remove a buffer/bytes from the manager
+        }
+
+        void push(const Pothos::ManagedBuffer &buff)
+        {
+            //called when the buffer is returned to the manager
+        }
+    };
+
+
+* `BufferManager interface class`_
+* `Example BufferManager for OpenCL`_
+
+.. _`BufferManager interface class`: https://github.com/pothosware/pothos-library/blob/master/include/Pothos/Framework/BufferManager.hpp
+.. _`Example BufferManager for OpenCL`: https://github.com/pothosware/pothos-opencl/blob/master/OpenClBufferManager.cpp
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Providing buffer managers
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The getInputBufferManager() and getOutputBufferManager Block API calls
+allow a user to provide custom BufferManagers for an input or output port,
+or to indicate to the topology conditions under which the domain is incompatible.
+
+::
+
+    class MyDMABlock : public Pothos::Block
+    {
+    public:
+        Pothos::BufferManager::Sptr getIn/OutputBufferManager(const std::string &name, const std::string &domain)
+        {
+            //Given the port name and the domain, the user has several options:
+
+            //1) Abdicate: let the topology determine the buffer manager.
+            //Perhaps the domain is the same, and the other port will provide the manager.
+            //This can avoid DMA reading/writing between two blocks in the same domain.
+            return Pothos::BufferManager::Sptr();
+
+            //2) Custom: return a custom buffer manager
+            //The domain is acceptable to interact with.
+            //An empty domain indicates an interaction with a normal GPP-based block.
+            return Pothos::BufferManager::Sptr(new MyCustomBufferManager());
+
+            //3) Error: cant handle this domain, throw an exception.
+            //Perhaps its the domain of another/incompatible DMA device.
+            throw Pothos::PortDomainError();
+        }
+    };
 
 ---------------------------------------------------------------------
 Building and installing
