@@ -236,11 +236,82 @@ Connecting a signal to a slot is no different than connecting an output port to 
     t.connect(mySignalBlock, "eventOccured", mySlotBlock, "eventHandler");
 
 ---------------------------------------------------------------------
+Buffer API
+---------------------------------------------------------------------
+
+The buffer API allows the user to get direct access to the input and output buffer objects.
+The powerful capability allows a block to move buffers between streaming and message domains.
+For example, part of an input stream can be included into an output message without copying it.
+This feature also enables zero-copy for blocks that must route data from input streams to output streams.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Accessing the input buffer objects
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Every input port contains a BufferAccumulator that holds a pool of buffers from upstream producers.
+The user can get access to the underlying buffer object through the buffer() API call on an InputPort.
+The buffer object holds a reference to a buffer managed by an upstream resource producers.
+Be careful about keeping copies of the buffer object;
+keeping copies may starve the upstream producer of resources and cause pipeline stalls.
+
+To remove the buffer from the input port, use the standard consume() API call on the InputPort.
+Be careful to coordinate the buffer length field with the number of elements consumed.
+The relationship is: the buffer.length should equal port->elements()*port->dtype().size()
+
+::
+
+    void work(void)
+    {
+        //get a pointer to input port 0
+        auto inputPort0 = this->input(0);
+
+        //get a reference to the underlying buffer
+        auto buff = inputPort0->buffer();
+
+        //do things with the buffer...
+        //Example, post it to an output port
+
+        //remove the buffer from the input port
+        size_t numElems = buff.length/inputPort0->dtype().size();
+        inputPort0->consume(numElems);
+    }
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Accessing the output buffer objects
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Every output port contains a BufferManager that holds a finite pool of buffer resources.
+The user can get access to the underlying buffer object through the buffer() API call on an OutputPort.
+The buffer object holds a reference to a buffer managed the output port's BufferManager.
+Be careful about keeping copies of the buffer object;
+keeping copies may starve the BufferManager of resources and cause pipeline stalls.
+
+To remove the buffer from the output port, use the popBuffer() API call on the OutputPort.
+For best practice, only pop the number of bytes actually used from the buffer for efficiency.
+
+::
+
+    void work(void)
+    {
+        //get a pointer to output port 0
+        auto outputPort0 = this->output(0);
+
+        //get a reference to the underlying buffer
+        auto buff = outputPort0->buffer();
+
+        //do things with the buffer...
+        //Example, fill it with data and post it to an output message
+
+        //remove the buffer from the output port
+        outputPort0->popBuffer(buff.length);
+    }
+
+---------------------------------------------------------------------
 DMA API
 ---------------------------------------------------------------------
 
 ^^^^^^^^^^^^^^^^^^^^^^^
-Posting output buffer
+Custom buffer managers
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 ---------------------------------------------------------------------
