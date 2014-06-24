@@ -297,13 +297,134 @@ Examples:
 Labels API
 ---------------------------------------------------------------------
 
+The labels API provides access to the inline metadata that can be used to decorate an element in a stream.
+Labels can be used for a variety of purposes, for example: associating an event with a specific element in a stream.
+With the labels API users can read labels associated with input streams,
+create new labels to be associated with output streams,
+and to passively forward labels from input to output ports.
+
 ^^^^^^^^^^^^^^^^^^^^^^^
 Reading input labels
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+Examples:
+::
+
+    void work(void)
+    {
+        auto inputPort0 = this->input(0);
+        auto numElems = this->workInfo().minElements;
+
+        for (const auto &label : inputPort0->labels())
+        {
+            label.index; //an absolute index
+            label.data; //a Pothos::Object containing the metadata
+
+            //Is the label within the range of input elements we care about?
+            if (label.index < inputPort0->totalElements() + numElems)
+            {
+                //remove a label from the input, it wont propagate
+                inputPort0->removeLabel(label);
+
+                //removeLabel invalidates the iterator, so we have to leave this loop
+                break;
+            }
+        }
+    }
+
+Notes:
+
+* Labels have an absolute index while buffer elements have a relative index starting at 0
+
+  * The port's totalElements() count can be used to convert between relative and absolute
+
+* Label data is an Opaque object that can hold anything
+
+  * Check the data.type(), and data.convert<Type>() to access the contents
+
+* Remove label is an optional way to remove the label from the input port
+
+  * Removing a label invalidates the iterator, break the loop, or grab a new iterator
+  * A removed label will not appear in the iterator again nor propagateLabels()
+
 ^^^^^^^^^^^^^^^^^^^^^^^
 Posting output labels
 ^^^^^^^^^^^^^^^^^^^^^^^
+
+Examples:
+::
+
+    def work(void)
+    {
+        auto outputPort0 = this->output(0);
+
+        //post a label "hello" to element0
+        outputPort0->postLabel(Pothos::Label(
+            "hello", outputPort0->totalElements()
+        ));
+
+        //post a label "world" to element1
+        Pothos::Label label1("world", outputPort0->totalElements()+1);
+        outputPort0->postLabel(label1);
+
+        //post a label with number 42 to element2
+        Pothos::Label label2;
+        label2.index = outputPort0->totalElements()+2;
+        label2.data = Pothos::Object(42);
+        outputPort0->postLabel(label2);
+    }
+
+Notes:
+
+* There is more than one way to create a label
+
+  * Label constructor vs field access
+
+* The index of the label is an absolute number
+
+  * The port's totalElements() count is added to make the index absolute
+
+* The data is a Pothos::Object that can contain a variety of types
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Propagating labels
+^^^^^^^^^^^^^^^^^^^^^^^
+
+By default, when an input element is consumed,
+any associated labels will be propagated to all output ports.
+This default behaviour assumes that
+1) we want to propagate all labels to all output ports and
+2) the output label indexes are 1:1 with the input index.
+When the default behaviour is not appropate,
+the user can overload the propagateLabels() Block API call
+to customize the behaviour.
+
+Example propagateLabels() inside class inherited from Block:
+::
+
+    void propagateLabels(const InputPort *input)
+    {
+        auto output = this->output(0);
+        for (const auto &label : input->labels())
+        {
+            auto newLabel = label;
+
+            //calculate for a 1:2 ratio between this input and output0
+            newLabel.index -= input->totalElements();
+            newLabel.index *= 2;
+            newLabel.index += output->totalElements();
+
+            output->postLabel(newLabel);
+        }
+    }
+
+Notes:
+
+* The input->labels() iterator contains only labels associated with consumed elements
+* The index calculation converts the index to a relative index to perform the multiplication and then back into an absolute index index in the output port domain
+* The output port is accessed through a conventional Block API call
+* A label is posted to the output port though the same postLabel() API call
+* If labels are not posted to outputs, then they are dropped entirely in this block
 
 ---------------------------------------------------------------------
 Messaging API
