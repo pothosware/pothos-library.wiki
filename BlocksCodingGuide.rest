@@ -87,7 +87,35 @@ Using POTHOS_FCN_TUPLE(MyClass, myMethod) is equivalent to
 Block registry
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+Factory functions for blocks can be registered into the Block registry.
+This allows users to programatically create blocks given a path in the registry.
 
+::
+
+    class MyBlock : public Pothos::Block
+    {
+    public:
+        static Block *make(args...)
+        {
+            return new MyBlock(args);
+        }
+
+        MyBlock(args...)
+        {
+            //constructor stuff
+        }
+    };
+
+    static Pothos::BlockRegistry registerMyBlock(
+        "/path/to/my_block", &MyBlock::make);
+
+Notes:
+
+* A factory function takes the form of a function that returns a Block*
+* A factory function can have any number of arguments
+* A factory function can be declared in a class as a static method
+or outside of the class as a normal function -- its up to the user
+* Constructors cannot be passed to the BlockRegistry, a function must be used
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Allocating ports
