@@ -156,19 +156,142 @@ Example:
 Accessing ports
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+The InputPort and OutputPort objects are the interfaces to the input and output data.
+There are several ways to get access to the port objects;
+what works best is up to the user and the implementation of the Block.
+
+Examples:
+::
+
+    void work(void)
+    {
+        auto inputPort0 = this->input(0); //access by index
+        auto outputPort0 = this->output(0); //access by index
+
+        auto inputPort1 = this->input("1"); //access by name
+        auto outputPort1 = this->output("1"); //access by name
+
+        auto inputPorts = this->inputs(); //vector of indexed ports
+        auto outputPorts = this->outputs(); //vector of indexed ports
+
+        auto allInputPorts = this->allInputs(); //map of port name to ports
+        auto allOutputPorts = this->allOutputs(); //map of port name to ports
+    }
+
+Notes:
+
+* All port access API calls return a pointer type
+* The port pointers are the same for each call
+* The port pointers can be stored to avoid lookup cost
+
 ---------------------------------------------------------------------
 Streaming API
 ---------------------------------------------------------------------
 
+The streaming API provides access to contiguous arrays of input and output elements.
+Input elements can be read from memory and consumed from the input ports.
+Output elements can be written into memory and produced to the output ports.
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Reading and consuming
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+::
+
+    void work(void)
+    {
+        //get a pointer to the input port object
+        auto inputPort0 = this->input(0);
+
+        //get a pointer to the input buffer as floats
+        auto inputBuffer0 = inputPort0->buffer.as<const float *>();
+
+        //how many elements are in this buffer?
+        const size_t numElems = inputPort0->elements();
+
+        //read from the input buffer...
+        //inputBuffer0[0] through inputBuffer0[numElems-1] can be read
+
+        //consume the input buffer -- removes elements from the input port
+        inputPort0->consume(numElems);
+    }
+
+Notes:
+
+* The input buffer can be casted to any type -- its recommended that:
+
+ * The type be identical to the DType that the port was created with
+ * Or that the user be careful with the element sizes and pointer sizes
+
+* Up to numElems are valid and can be read, however:
+
+ * Not all elements have to be read or consumed in this call to work
+ * Elements can be read and not consumed -- Example: a convolution operation
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Writing and producing
 ^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    void work(void)
+    {
+        //get a pointer to the output port object
+        auto outputPort0 = this->output(0);
+
+        //get a pointer to the output buffer as floats
+        auto outputBuffer0 = outputPort0->buffer.as<float *>();
+
+        //how many elements are in this buffer?
+        const size_t numElems = outputPort0->elements();
+
+        //write to the output buffer...
+        //outputBuffer0[0] through outputBuffer0[numElems-1] can be read
+
+        //produce to the output buffer --
+        //removes memory from the output port and sends it downstream
+        outputPort0->produce(numElems);
+    }
+
+Notes:
+
+* The output buffer can be casted to any type -- its recommended that:
+
+ * The type be identical to the DType that the port was created with
+ * Or that the user be careful with the element sizes and pointer sizes
+
+* Up to numElems are valid and can be written, however:
+
+ * Not all elements have to be written or produced in this call to work
+ * The number of elements produced is related to the input and output resources available
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Work Info
+^^^^^^^^^^^^^^^^^^^^^^^
+
+The WorkInfo structure gives us access to work related information calculated by the scheduler.
+This information is provided to save the user from iterating through the ports,
+and duplicating commonly used functionality.
+
+Examples:
+::
+
+    void work(void)
+    {
+        const auto &workInfo = this->workInfo();
+
+        //need a vector of pointers, one per port?
+        auto inputPointers = workInfo.inputPointers();
+
+        //the minimum number of elements across all input ports?
+        size_t minInElements = workInfo.minInElements();
+
+        //the minimum number of elements across all ports?
+        size_t minElements = workInfo.minElements();
+    }
+
+
+* Read more here: https://github.com/pothosware/pothos-library/blob/master/include/Pothos/Framework/WorkInfo.hpp
 
 ---------------------------------------------------------------------
 Labels API
