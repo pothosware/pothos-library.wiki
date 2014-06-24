@@ -220,13 +220,13 @@ Notes:
 
 * The input buffer can be casted to any type -- its recommended that:
 
- * The type be identical to the DType that the port was created with
- * Or that the user be careful with the element sizes and pointer sizes
+  * The type be identical to the DType that the port was created with
+  * Or that the user be careful with the element sizes and pointer sizes
 
 * Up to numElems are valid and can be read, however:
 
- * Not all elements have to be read or consumed in this call to work
- * Elements can be read and not consumed -- Example: a convolution operation
+  * Not all elements have to be read or consumed in this call to work
+  * Elements can be read and not consumed -- Example: a convolution operation
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Writing and producing
@@ -257,13 +257,13 @@ Notes:
 
 * The output buffer can be casted to any type -- its recommended that:
 
- * The type be identical to the DType that the port was created with
- * Or that the user be careful with the element sizes and pointer sizes
+  * The type be identical to the DType that the port was created with
+  * Or that the user be careful with the element sizes and pointer sizes
 
 * Up to numElems are valid and can be written, however:
 
- * Not all elements have to be written or produced in this call to work
- * The number of elements produced is related to the input and output resources available
+  * Not all elements have to be written or produced in this call to work
+  * The number of elements produced is related to the input and output resources available
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Work Info
