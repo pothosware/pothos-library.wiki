@@ -430,13 +430,78 @@ Notes:
 Messaging API
 ---------------------------------------------------------------------
 
+The messaging API provides access to arbitrary messages that may be passed through the topology.
+Messages are asynchronous to streaming data, so if a port consumes both messages and streams,
+the messages will not be backpressured in any way by the streaming data.
+
+Messages contain arbitrary contents and therefore may be used for any number of purposes:
+A message can contain bounded data like a network packet,
+or perhaps a status notification of some sort.
+
 ^^^^^^^^^^^^^^^^^^^^^^^
 Reading input messages
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+Examples:
+::
+
+    void work(void)
+    {
+        auto inputPort0 = this->input(0);
+
+        //check if a message is available on this port
+        if (inputPort0->hasMessage())
+        {
+            //retrieve the message and remove it from the port
+            auto msg = inputPort0->popMessage();
+
+            //is the msg of the expected type?
+            if (msg.type() == typeid(std::string))
+            {
+                //extract the contents of the message
+                auto contents = msg.extract<std::string>();
+
+                std::cout << contents << std::endl;
+            }
+        }
+    }
+
+Notes:
+
+* The hasMessage() InputPort API call allows us to check for the presence of a message
+* The popMessage() InputPort API call lets us access the message as a Pothos::Object
+
+  * The message will be removed from the input port when popMessage() is called
+
+* The message can then be inspected for type and its information extracted
+
 ^^^^^^^^^^^^^^^^^^^^^^^
 Posting output messages
 ^^^^^^^^^^^^^^^^^^^^^^^
+
+Examples:
+::
+
+    void work(void)
+    {
+        auto outputPort0 = this->output(0);
+
+        //posting an arbitrary message
+        outputPort0->postMessage("Hello World");
+
+        //posting an arbitrary message
+        std::string msg1("Hello World");
+        outputPort0->postMessage(msg1);
+
+        //posting an opaque object
+        Pothos::Object msg2("Hello World");
+        outputPort0->postMessage(msg2);
+    }
+
+Notes:
+
+* These examples demonstrate the various ways to create and post an output message
+* In all cases, the downstream block will see a Pothos::Object with the contents "Hello World"
 
 ---------------------------------------------------------------------
 Signals and slots API
