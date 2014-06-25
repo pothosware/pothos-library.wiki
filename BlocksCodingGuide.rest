@@ -18,6 +18,8 @@ Terminology
 Creating a new block
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_block_anatomy.png
+
 ::
 
     /***********************************************************************
@@ -188,6 +190,8 @@ Notes:
 Streaming API
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_stream_api.png
+
 The streaming API provides access to contiguous arrays of input and output elements.
 Input elements can be read from memory and consumed from the input ports.
 Output elements can be written into memory and produced to the output ports.
@@ -296,6 +300,8 @@ Examples:
 ---------------------------------------------------------------------
 Labels API
 ---------------------------------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_labels_api.png
 
 The labels API provides access to the inline metadata that can be used to decorate an element in a stream.
 Labels can be used for a variety of purposes, for example: associating an event with a specific element in a stream.
@@ -430,6 +436,8 @@ Notes:
 Messaging API
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_message_api.png
+
 The messaging API provides access to arbitrary messages that may be passed through the topology.
 Messages are asynchronous to streaming data, so if a port consumes both messages and streams,
 the messages will not be backpressured in any way by the streaming data.
@@ -507,6 +515,8 @@ Notes:
 Signals and slots API
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_signals_slots_api.png
+
 Signals and slots allow blocks to interact in a programitic way for the purposes of configuration.
 A signal is something that a block can emit to indicate that an event or change occured.
 A slot is a handler function within a block to deal with a signal event.
@@ -574,6 +584,8 @@ Connecting a signal to a slot is no different than connecting an output port to 
 ---------------------------------------------------------------------
 Buffer access API
 ---------------------------------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_buffer_access_api.png
 
 The buffer API allows the user to get direct access to the input and output buffer objects.
 The powerful capability allows a block to move buffers between streaming and message domains.
@@ -645,6 +657,8 @@ For best practice, only pop the number of bytes actually used from the buffer fo
 ---------------------------------------------------------------------
 Buffer resource API (DMA)
 ---------------------------------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_buffer_resource_api.png
 
 The buffer resource API allows a block to customize the buffer resources used in the input and output streams.
 Processing blocks may need to customize their streaming memory resources for a variety of reasons, such as:
