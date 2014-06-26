@@ -667,7 +667,7 @@ Processing blocks may need to customize their streaming memory resources for a v
 * Using circular/contiguous buffers vs discontiguous memory slabs.
 * Using buffer memory allocated from a device node such as mmap().
 
-The custom buffer memory allows a block to integrate with DMA device such as a PCIe DSP, GPU, or Zync FPGA.
+The custom buffer memory allows a block to integrate with DMA device such as a PCIe board, a GPU, or a Zynq FPGA.
 The memory buffers allocated for the DMA device can be used directly with the input and output streams
 to support zero-copy interconnections between processing blocks.
 
