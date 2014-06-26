@@ -556,7 +556,7 @@ Creating a slot
     public:
         MySlotBlock(args...)
         {
-            this->registerCall(POTHOS_FUNCTION_TUPLE(MySlotBlock, eventHandler));
+            this->registerCall(POTHOS_FCN_TUPLE(MySlotBlock, eventHandler));
         }
 
         //The handler needs to handle the same number of arguments
