@@ -118,23 +118,6 @@ Notes:
 .. _`documentation for POTHOS_MODULE_UTIL()`: https://github.com/pothosware/pothos-library/blob/master/cmake/Modules/PothosUtil.cmake
 
 ^^^^^^^^^^^^^^^^^^^^^^^
-Building and installing
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Use the CMake utilities to configure, build, and install the new block.
-CMake works on all sorts of platforms, and can be used with various GUI and command line tools.
-Below is a simple example of calling into CMake from the terminal in a UNIX-like environment.
-
-Example:
-::
-
-    mkdir my_build_directory
-    cd my_build_directory
-    cmake path_to_source_directory
-    make
-    sudo make install
-
-^^^^^^^^^^^^^^^^^^^^^^^
 Block desciptions
 ^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -167,6 +150,50 @@ Notes:
 * Read the `block description markup wiki page`_ for additional details
 
 .. _`block description markup wiki page`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Building and installing
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Use the CMake utilities to configure, build, and install the new block.
+CMake works on all sorts of platforms, and can be used with various GUI and command line tools.
+Below is a simple example of calling into CMake from the terminal in a UNIX-like environment.
+
+Example:
+::
+
+    mkdir my_build_directory
+    cd my_build_directory
+    cmake path_to_source_directory
+    make
+    sudo make install
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Instantiating blocks
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Example instantiation of MyBlock:
+::
+    #include <Pothos/Framework.hpp>
+    #include <Pothos/Proxy.hpp>
+
+    int main(void)
+    {
+        auto env = Pothos::ProxyEnvironment::make("managed")
+        auto registry = env->findProxy("Pothos/BlockRegistry");
+        auto myBlock = registry.callProxy("/path/to/my_block", args...);
+
+        //myBlock is now an object that can be connected into a topology
+    }
+
+**Notes:**
+Whats all this proxy and environment stuff?
+We can ignore this for now and just assume its boilerplate.
+The registry takes the path in the block registry as a string,
+and the rest of the arguments are passed into the registered factory function.
+The resulting object is an opaque object representing an instantiated MyBlock.
+This opaque object can be configured with function calls and connected into a topology.
+More on making calls in the call registry section...
 
 ---------------------------------------------------------------------
 Call registry API
@@ -642,35 +669,6 @@ Topology API
 ---------------------------------------------------------------------
 
 The topology API allows the user to create and execute a design of interconnected blocks.
-
-^^^^^^^^^^^^^^^^^^^^^^^
-Instantiating blocks
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Before we create a topology, we have to be able to create blocks from the block registry (mentioned above).
-
-Example instantiation of MyBlock:
-::
-    #include <Pothos/Framework.hpp>
-    #include <Pothos/Proxy.hpp>
-
-    int main(void)
-    {
-        auto env = Pothos::ProxyEnvironment::make("managed")
-        auto registry = env->findProxy("Pothos/BlockRegistry");
-        auto myBlock = registry.callProxy("/path/to/my_block", args...);
-
-        //myBlock is now an object that can be connected into a topology
-    }
-
-**Notes:**
-Whats all this proxy and environment stuff?
-We can ignore this for now and just assume its boilerplate.
-The registry takes the path in the block registry as a string,
-and the rest of the arguments are passed into the registered factory function.
-The resulting object is an opaque object representing an instantiated MyBlock.
-This opaque object can be configured with function calls and connected into a topology.
-More on making calls in the call registry section...
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Create and execute
