@@ -15,6 +15,116 @@ Terminology
 * **Message** - aribtrary and discontinuous data that is asynchronous to a stream
 
 ---------------------------------------------------------------------
+The basics
+---------------------------------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_block_anatomy.png
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Creating a block
+^^^^^^^^^^^^^^^^^^^^^^^
+
+A block is an object that contains a processing routing to consume input, perform processing, and produce output.
+The following skeleton code contains all of the basics for writing a block and registering it into the system.
+A block is nothing more than a class that inherits from Pothos::Block with a custom work() function to perform the processing.
+In addition, this block has a factory function to register into the Block registry.
+Registration allows users to programatically create blocks given a registry path.
+
+MyBlock.cpp
+::
+
+    #include <Pothos/Framework.hpp>
+
+    class MyBlock : public Pothos::Block
+    {
+    public:
+        MyBlock(args...)
+        {
+            //a constructor can initialize the block's settings, ports, etc...
+        }
+
+        static Block *make(args...)
+        {
+            //a factory function to create an instance of MyBlock
+            return new MyBlock(args...);
+        }
+
+        void work(void)
+        {
+            //implement custom processing here...
+        }
+    };
+
+    //register MyBlock into the block registry
+    static Pothos::BlockRegistry registerMyBlock(
+        "/path/to/my_block", &MyBlock::make);
+
+Notes about factory functions and the block registry:
+
+* A factory function takes the form of a function that returns a Block*
+* A factory function can have any number of arguments
+* A factory function can be declared in a class as a static method or outside of the class as a normal function -- its up to the user
+* Constructors cannot be passed to the BlockRegistry, a function must be used
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Compilation scripts
+^^^^^^^^^^^^^^^^^^^^^^^
+
+To actuall use this block, the user will need to compile MyBlock.cpp into a library,
+link the library against libPothos, and install the library into the Pothos modules directory.
+Fortunately, Pothos provides a CMake utility function to exclude most of the complication.
+The following is an boilerplate CMakeLists.txt that builds MyBlock.cpp into a library and installs it.
+Include paths, linker flags, install directories are all configured appropriately by POTHOS_MODULE_UTIL().
+
+CMakeLists.txt
+::
+
+    ########################################################################
+    # Project setup
+    ########################################################################
+    cmake_minimum_required(VERSION 2.8)
+    project(MyBlock)
+    enable_language(CXX)
+
+    if (NOT POTHOS_MODULE_PATH)
+        set(POTHOS_MODULE_PATH "${CMAKE_INSTALL_PREFIX}/share/Pothos/cmake/Modules")
+    endif()
+
+    include(${POTHOS_MODULE_PATH}/PothosUtil.cmake)
+
+    ########################################################################
+    # Module setup
+    ########################################################################
+    POTHOS_MODULE_UTIL(
+        TARGET MyBlock                #a unique name for this module
+        SOURCES MyBlock.cpp           #sources used in this project
+        DESTINATION MyCustomBlocks    #a subdirectory for installed modules
+    )
+
+Notes:
+
+* Read the `documentation for POTHOS_MODULE_UTIL()`_ for additional details
+
+.. _`documentation for POTHOS_MODULE_UTIL()`: https://github.com/pothosware/pothos-library/blob/master/cmake/Modules/PothosUtil.cmake
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Building and installing
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Use the CMake utilities to configure, build, and install the new block.
+CMake works on all sorts of platforms, and can be used with various GUI and command line tools.
+Below is a simple example of calling into CMake from the terminal in a UNIX-like environment.
+
+Example:
+::
+
+    mkdir my_build_directory
+    cd my_build_directory
+    cmake path_to_source_directory
+    make
+    sudo make install
+
+---------------------------------------------------------------------
 Creating a new block
 ---------------------------------------------------------------------
 
@@ -786,7 +896,3 @@ or to indicate to the topology conditions under which the domain is incompatible
             throw Pothos::PortDomainError();
         }
     };
-
----------------------------------------------------------------------
-Building and installing
----------------------------------------------------------------------
