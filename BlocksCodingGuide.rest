@@ -4,7 +4,9 @@
 Terminology
 ---------------------------------------------------------------------
 
-* **Block** - a customizable worker unit that consumes and produces data
+* **Block** - a customizable worker unit that processes data
+* **Source block** - a block that only produces data
+* **Sink block** - a block that only consumes data
 * **Connection** - a path of data flow from producer to consumer
 * **Topology** - a collection of blocks and connections that perform useful work
 * **Input port** - an endpoint on a block that accepts data from connections
@@ -165,88 +167,6 @@ Notes:
 * Read the `block description markup wiki page`_ for additional details
 
 .. _`block description markup wiki page`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
-
----------------------------------------------------------------------
-Topology API
----------------------------------------------------------------------
-
-The topology API allows the user to create and execute a design of interconnected blocks.
-
-^^^^^^^^^^^^^^^^^^^^^^^
-Instantiating blocks
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Before we create a topology, we have to be able to create blocks from the block registry (mentioned above).
-
-Example instantiation of MyBlock:
-::
-    #include <Pothos/Framework.hpp>
-    #include <Pothos/Proxy.hpp>
-
-    int main(void)
-    {
-        auto env = Pothos::ProxyEnvironment::make("managed")
-        auto registry = env->findProxy("Pothos/BlockRegistry");
-        auto myBlock = registry.callProxy("/path/to/my_block", args...);
-
-        //myBlock is now an object that can be connected into a topology
-    }
-
-**Notes:**
-Whats all this proxy and environment stuff?
-We can ignore this for now and just assume its boilerplate.
-The registry takes the path in the block registry as a string,
-and the rest of the arguments are passed into the registered factory function.
-The resulting object is an opaque object representing an instantiated MyBlock.
-This opaque object can be configured with function calls and connected into a topology.
-More on making calls in the call registry section...
-
-^^^^^^^^^^^^^^^^^^^^^^^
-Create and execute
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Example instantiation of blocks, topology, connections, and execution of design:
-::
-
-    #include <Pothos/Framework.hpp>
-    #include <Pothos/Proxy.hpp>
-
-    int main(void)
-    {
-        auto env = Pothos::ProxyEnvironment::make("managed")
-        auto registry = env->findProxy("Pothos/BlockRegistry");
-        auto myDataConsumer = registry.callProxy("/path/to/my_data_consumer", args...);
-        auto myDataProducer = registry.callProxy("/path/to/my_data_producer", args...);
-
-        //instantiate a topology
-        Pothos::Topology topology;
-
-        //connect the producer to the consumer
-        topology.connect(myDataProducer, "X", myDataConsumer, "Y");
-
-        //execute the topology to perform useful work
-        topology.commit()
-
-        //wait forever while topology executes in background
-        while (true)
-        {
-            sleep(1);
-        }
-    }
-
-Notes:
-
-* myDataConsumer is a block that consumes data on input port "Y".
-* myDataProducer is a block that produces data on output port "X".
-* The names of the ports can be seen clearly in the connect() call.
-* The topology is executing as long as the program waits in the loop.
-* The topology would cease execution and destruct if the function exited.
-
-^^^^^^^^^^^^^^^^^^^^^^^
-Hierarchies of blocks
-^^^^^^^^^^^^^^^^^^^^^^^
-
-//TODO
 
 ---------------------------------------------------------------------
 Call registry API
@@ -716,6 +636,145 @@ Notes:
 
 * These examples demonstrate the various ways to create and post an output message
 * In all cases, the downstream block will see a Pothos::Object with the contents "Hello World"
+
+---------------------------------------------------------------------
+Topology API
+---------------------------------------------------------------------
+
+The topology API allows the user to create and execute a design of interconnected blocks.
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Instantiating blocks
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Before we create a topology, we have to be able to create blocks from the block registry (mentioned above).
+
+Example instantiation of MyBlock:
+::
+    #include <Pothos/Framework.hpp>
+    #include <Pothos/Proxy.hpp>
+
+    int main(void)
+    {
+        auto env = Pothos::ProxyEnvironment::make("managed")
+        auto registry = env->findProxy("Pothos/BlockRegistry");
+        auto myBlock = registry.callProxy("/path/to/my_block", args...);
+
+        //myBlock is now an object that can be connected into a topology
+    }
+
+**Notes:**
+Whats all this proxy and environment stuff?
+We can ignore this for now and just assume its boilerplate.
+The registry takes the path in the block registry as a string,
+and the rest of the arguments are passed into the registered factory function.
+The resulting object is an opaque object representing an instantiated MyBlock.
+This opaque object can be configured with function calls and connected into a topology.
+More on making calls in the call registry section...
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Create and execute
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Example instantiation of blocks, topology, connections, and execution of design:
+::
+
+    #include <Pothos/Framework.hpp>
+    #include <Pothos/Proxy.hpp>
+
+    int main(void)
+    {
+        auto env = Pothos::ProxyEnvironment::make("managed")
+        auto registry = env->findProxy("Pothos/BlockRegistry");
+        auto myDataConsumer = registry.callProxy("/path/to/my_data_consumer", args...);
+        auto myDataProducer = registry.callProxy("/path/to/my_data_producer", args...);
+
+        //instantiate a topology
+        Pothos::Topology topology;
+
+        //connect the producer to the consumer
+        topology.connect(myDataProducer, "X", myDataConsumer, "Y");
+
+        //execute the topology to perform useful work
+        topology.commit()
+
+        //wait forever while topology executes in background
+        while (true)
+        {
+            sleep(1);
+        }
+    }
+
+Notes:
+
+* myDataConsumer is a block that consumes data on input port "Y".
+* myDataProducer is a block that produces data on output port "X".
+* The names of the ports can be seen clearly in the connect() call.
+* The topology is executing as long as the program waits in the loop.
+* The topology would cease execution and destruct if the function exited.
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Hierarchies of blocks
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Just like blocks, hierachies of interconnected blocks can be created, registered, and instantiated.
+
+MyHierachy.cpp
+::
+
+    #include <Pothos/Framework.hpp>
+
+    class MyHierachy : public Pothos::Topology
+    {
+    public:
+        MyHierachy(args...)
+        {
+            auto env = Pothos::ProxyEnvironment::make("managed")
+            auto registry = env->findProxy("Pothos/BlockRegistry");
+            myBlockA = registry.callProxy("/path/to/my_block_a", args...);
+            myBlockB = registry.callProxy("/path/to/my_block_b", args...);
+
+            this->connect(this, "in0", myBlockA, "0");
+            this->connect(myBlockA, "0", myBlockB, "0");
+            this->connect(myBlockB, "0", this, "out0");
+
+            //example registering a call on this topology
+            this->registerCall(POTHOS_FCN_TUPLE(MyHierachy, setFooBar));
+        }
+
+        static Topology *make(args...)
+        {
+            //a factory function to create an instance of MyHierachy
+            return new MyHierachy(args...);
+        }
+
+        void setFooBar(const int fooBar)
+        {
+            myBlockA.callVoid("setFooBar", fooBar);
+        }
+
+    private:
+        Pothos::Proxy myBlockA, myBlockB;
+    };
+
+    //register MyHierachy into the block registry
+    static Pothos::BlockRegistry registerMyHierachy(
+        "/path/to/my_hierachy", &MyHierachy::make);
+
+Notes:
+
+* The hierarchy has a factory function that returns Topology*
+* Inside MyHierachy are two blocks myBlockA and myBlockB
+* MyHierachy has an input port named in0
+* MyHierachy has an output port named out0
+* MyHierachy has a call named setFooBar
+
+More notes:
+
+The hierachy is fundamentally no different than any other block.
+Hierachies follow the same documentation and examples for blocks in reguards to:
+compilation, instantiation, configuration, and connections.
+In addition, hierachies can be instantiated and nested within other hierachies.
 
 ---------------------------------------------------------------------
 Signals and slots API
