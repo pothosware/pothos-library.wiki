@@ -66,6 +66,14 @@ Notes about factory functions and the block registry:
 * A factory function can be declared in a class as a static method or outside of the class as a normal function -- its up to the user
 * Constructors cannot be passed to the BlockRegistry, a function must be used
 
+Other notes:
+
+This is just an oversimplified example of a block class.
+A real block can be significantly more complicated:
+it may require splitting the code into multiple headers and cpp sources,
+including external headers, external libraries.
+All of the facilities of C++ are at the user's discretion.
+
 ^^^^^^^^^^^^^^^^^^^^^^^
 Compilation scripts
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -123,6 +131,40 @@ Example:
     cmake path_to_source_directory
     make
     sudo make install
+
+---------------------------------------------------------------------
+Block desciptions
+---------------------------------------------------------------------
+
+To use the new block within the GUI a special markup can be used to describe additional details about the block.
+This markup will be parsed automatically by the POTHOS_MODULE_UTIL() and installed into the plugin registry.
+The GUI will be able to use the extracted information to render a graphical block that can be interacted with.
+
+The block description markup comes in the form of an inline comment block.
+The POTHOS_MODULE_UTIL() will search all the sources for this special code comment block.
+The comment block can technically be located anywhere in the source;
+however, for consistency, we recommend that the comment block be located right before the class definition.
+
+::
+
+    /***********************************************************************
+     * |PothosDoc My Block
+     *
+     * My custom block does the following things.
+     *
+     * |category /My/Category
+     * -------- please read BlockDescriptionMarkup for more details --------
+     **********************************************************************/
+    class MyBlock : public Pothos::Block
+    {
+        //...
+    };
+
+Notes:
+
+* Read the `block description markup wiki page`_ for additional details
+
+.. _`block description markup wiki page`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
 
 ---------------------------------------------------------------------
 Creating a new block
