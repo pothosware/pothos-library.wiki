@@ -15,7 +15,7 @@ Terminology
 * **Message** - aribtrary and discontinuous data that is asynchronous to a stream
 
 ---------------------------------------------------------------------
-The basics
+Block API
 ---------------------------------------------------------------------
 
 .. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_block_anatomy.png
@@ -132,9 +132,9 @@ Example:
     make
     sudo make install
 
----------------------------------------------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^
 Block desciptions
----------------------------------------------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^
 
 To use the new block within the GUI a special markup can be used to describe additional details about the block.
 This markup will be parsed automatically by the POTHOS_MODULE_UTIL() and installed into the plugin registry.
@@ -167,7 +167,89 @@ Notes:
 .. _`block description markup wiki page`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
 
 ---------------------------------------------------------------------
-Call registry
+Topology API
+---------------------------------------------------------------------
+
+The topology API allows the user to create and execute a design of interconnected blocks.
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Instantiating blocks
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Before we create a topology, we have to be able to create blocks from the block registry (mentioned above).
+
+Example instantiation of MyBlock:
+::
+    #include <Pothos/Framework.hpp>
+    #include <Pothos/Proxy.hpp>
+
+    int main(void)
+    {
+        auto env = Pothos::ProxyEnvironment::make("managed")
+        auto registry = env->findProxy("Pothos/BlockRegistry");
+        auto myBlock = registry.callProxy("/path/to/my_block", args...);
+
+        //myBlock is now an object that can be connected into a topology
+    }
+
+**Notes:**
+Whats all this proxy and environment stuff?
+We can ignore this for now and just assume its boilerplate.
+The registry takes the path in the block registry as a string,
+and the rest of the arguments are passed into the registered factory function.
+The resulting object is an opaque object representing an instantiated MyBlock.
+This opaque object can be configured with function calls and connected into a topology.
+More on making calls in the call registry section...
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Create and execute
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Example instantiation of blocks, topology, connections, and execution of design:
+::
+
+    #include <Pothos/Framework.hpp>
+    #include <Pothos/Proxy.hpp>
+
+    int main(void)
+    {
+        auto env = Pothos::ProxyEnvironment::make("managed")
+        auto registry = env->findProxy("Pothos/BlockRegistry");
+        auto myDataConsumer = registry.callProxy("/path/to/my_data_consumer", args...);
+        auto myDataProducer = registry.callProxy("/path/to/my_data_producer", args...);
+
+        //instantiate a topology
+        Pothos::Topology topology;
+
+        //connect the producer to the consumer
+        topology.connect(myDataProducer, "X", myDataConsumer, "Y");
+
+        //execute the topology to perform useful work
+        topology.commit()
+
+        //wait forever while topology executes in background
+        while (true)
+        {
+            sleep(1);
+        }
+    }
+
+Notes:
+
+* myDataConsumer is a block that consumes data on input port "Y".
+* myDataProducer is a block that produces data on output port "X".
+* The names of the ports can be seen clearly in the connect() call.
+* The topology is executing as long as the program waits in the loop.
+* The topology would cease execution and destruct if the function exited.
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Hierarchies of blocks
+^^^^^^^^^^^^^^^^^^^^^^^
+
+//TODO
+
+---------------------------------------------------------------------
+Call registry API
 ---------------------------------------------------------------------
 
 The call registry allows a block to register its public class methods into the system.
@@ -177,6 +259,7 @@ Which is important because doing so enables the following:
 * Blocks can be treated as generic/opaque objects
 * Blocks can be configured as a remote object
 * Blocks can be configured in a language binding
+* Calls are thread safe with respect to the work() function
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Registering calls
@@ -228,12 +311,16 @@ Example:
 Notes:
 
 * The first argument to call() is the string name of the registered call
-* call<type>(...) is the templated variant for calls with return types
+* call<Type>(...) is the templated variant for calls with return types
 * callVoid(...) is the void return variant for calls with no return
 
 ---------------------------------------------------------------------
-Input/Output ports API
+Ports API
 ---------------------------------------------------------------------
+
+The InputPort and OutputPort objects are the interfaces to the input and output data.
+The following examples show how a user can create ports at initialization time,
+and how these ports can be accessed later at execution time.
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Allocating ports
@@ -275,9 +362,11 @@ Example:
 Accessing ports
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-The InputPort and OutputPort objects are the interfaces to the input and output data.
-There are several ways to get access to the port objects;
-what works best is up to the user and the implementation of the Block.
+There are several ways to get access to the port objects.
+A port can be accessed by string name or by index.
+The user can also query for an array of indexed ports,
+or a map of all named ports.
+What works best is up to the user and the implementation of the Block.
 
 Examples:
 ::
