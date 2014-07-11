@@ -167,45 +167,8 @@ Notes:
 .. _`block description markup wiki page`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
 
 ---------------------------------------------------------------------
-Creating a new block
----------------------------------------------------------------------
-
-.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_block_anatomy.png
-
-::
-
-    /***********************************************************************
-     * |PothosDoc ................
-     *
-     * Please read the following wiki page about block descriptions:
-     * https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
-     *
-     **********************************************************************/
-    class MyBlock : public Pothos::Block
-    {
-        MyBlock(args...)
-        {
-            //setup ports here
-            //register calls here
-        }
-
-        static Block *make(args...)
-        {
-            return new MyBlock(args...);
-        }
-
-        void work(void)
-        {
-            //do work here
-        }
-    };
-
-    static Pothos::BlockRegistry registerMyBlock(
-        "/path/to/my_block", &MyBlock::make);
-
-^^^^^^^^^^^^^^^^^^^^^^^
 Call registry
-^^^^^^^^^^^^^^^^^^^^^^^
+---------------------------------------------------------------------
 
 The call registry allows a block to register its public class methods into the system.
 Once registered, these methods can be accessed in a programtic way.
@@ -214,6 +177,10 @@ Which is important because doing so enables the following:
 * Blocks can be treated as generic/opaque objects
 * Blocks can be configured as a remote object
 * Blocks can be configured in a language binding
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Registering calls
+^^^^^^^^^^^^^^^^^^^^^^^
 
 Example:
 ::
@@ -238,37 +205,35 @@ Using POTHOS_FCN_TUPLE(MyClass, myMethod) is equivalent to
 "myMethod", &MyClass::myMethod.
 
 ^^^^^^^^^^^^^^^^^^^^^^^
-Block registry
+Making calls
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-Factory functions for blocks can be registered into the Block registry.
-This allows users to programatically create blocks given a path in the registry.
-
+Example:
 ::
+    #include <Pothos/Framework.hpp>
+    #include <Pothos/Proxy.hpp>
+    #include <iostream>
 
-    class MyBlock : public Pothos::Block
+    int main(void)
     {
-    public:
-        static Block *make(args...)
-        {
-            return new MyBlock(args);
-        }
+        auto env = Pothos::ProxyEnvironment::make("managed")
+        auto registry = env->findProxy("Pothos/BlockRegistry");
+        auto myBlock = registry.callProxy("/path/to/my_block", args...);
 
-        MyBlock(args...)
-        {
-            //constructor stuff
-        }
-    };
-
-    static Pothos::BlockRegistry registerMyBlock(
-        "/path/to/my_block", &MyBlock::make);
+        std::cout << "foo " << myBlock->call<int>("getFoo") << std::endl;
+        myBlock->callVoid("setBar", true");
+        std::cout << "baz result " << myBlock->call<bool>("doBaz", "hello", 123) << std::endl;
+    }
 
 Notes:
 
-* A factory function takes the form of a function that returns a Block*
-* A factory function can have any number of arguments
-* A factory function can be declared in a class as a static method or outside of the class as a normal function -- its up to the user
-* Constructors cannot be passed to the BlockRegistry, a function must be used
+* The first argument to call() is the string name of the registered call
+* call<type>(...) is the templated variant for calls with return types
+* callVoid(...) is the void return variant for calls with no return
+
+---------------------------------------------------------------------
+Input/Output ports API
+---------------------------------------------------------------------
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Allocating ports
