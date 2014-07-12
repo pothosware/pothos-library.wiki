@@ -20,7 +20,7 @@ Terminology
 Block API
 ---------------------------------------------------------------------
 
-.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_block_anatomy.png
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_block_api.png
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Creating a block
@@ -199,6 +199,8 @@ More on making calls in the call registry section...
 Call registry API
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_call_api.png
+
 The call registry allows a block to register its public class methods into the system.
 Once registered, these methods can be accessed in a programtic way.
 Which is important because doing so enables the following:
@@ -264,6 +266,8 @@ Notes:
 ---------------------------------------------------------------------
 Ports API
 ---------------------------------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_ports_api.png
 
 The InputPort and OutputPort objects are the interfaces to the input and output data.
 The following examples show how a user can create ports at initialization time,
@@ -668,6 +672,8 @@ Notes:
 Topology API
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_topology_api.png
+
 The topology API allows the user to create and execute a design of interconnected blocks.
 
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -715,6 +721,8 @@ Notes:
 Hierarchies of blocks
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_hierarchy_api.png
+
 Just like blocks, hierachies of interconnected blocks can be created, registered, and instantiated.
 
 MyHierachy.cpp
@@ -757,7 +765,7 @@ MyHierachy.cpp
 
     //register MyHierachy into the block registry
     static Pothos::BlockRegistry registerMyHierachy(
-        "/path/to/my_hierachy", &MyHierachy::make);
+        "/path/to/my_hierarchy", &MyHierachy::make);
 
 Notes:
 
@@ -769,7 +777,7 @@ Notes:
 
 More notes:
 
-The hierachy is fundamentally no different than any other block.
+The hierarchy is fundamentally no different than any other block.
 Hierachies follow the same documentation and examples for blocks in reguards to:
 compilation, instantiation, configuration, and connections.
 In addition, hierachies can be instantiated and nested within other hierachies.
