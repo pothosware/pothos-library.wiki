@@ -480,11 +480,11 @@ Examples:
 
         for (const auto &label : inputPort0->labels())
         {
-            label.index; //an absolute index
+            label.index; //an element offset into inputPort0->buffer()
             label.data; //a Pothos::Object containing the metadata
 
             //Is the label within the range of input elements we care about?
-            if (label.index < inputPort0->totalElements() + numElems)
+            if (label.index < numElems)
             {
                 //remove a label from the input, it wont propagate
                 inputPort0->removeLabel(label);
@@ -497,10 +497,7 @@ Examples:
 
 Notes:
 
-* Labels have an absolute index while buffer elements have a relative index starting at 0
-
-  * The port's totalElements() count can be used to convert between relative and absolute
-
+* Labels have an relative index which is an offset in elements into the buffer
 * Label data is an Opaque object that can hold anything
 
   * Check the data.type(), and data.convert<Type>() to access the contents
@@ -522,19 +519,20 @@ Examples:
         auto outputPort0 = this->output(0);
 
         //post a label "hello" to element0
-        outputPort0->postLabel(Pothos::Label(
-            "hello", outputPort0->totalElements()
-        ));
+        outputPort0->postLabel(Pothos::Label("hello", 0));
 
         //post a label "world" to element1
-        Pothos::Label label1("world", outputPort0->totalElements()+1);
+        Pothos::Label label1("world", 1);
         outputPort0->postLabel(label1);
 
         //post a label with number 42 to element2
         Pothos::Label label2;
-        label2.index = outputPort0->totalElements()+2;
+        label2.index = 2;
         label2.data = Pothos::Object(42);
         outputPort0->postLabel(label2);
+
+        //TODO load the buffer elements
+        outputPort0->produce(numElems);
     }
 
 Notes:
@@ -543,11 +541,9 @@ Notes:
 
   * Label constructor vs field access
 
-* The index of the label is an absolute number
-
-  * The port's totalElements() count is added to make the index absolute
-
+* The index of the label is an element offset into the buffer
 * The data is a Pothos::Object that can contain a variety of types
+* Elements from the buffer associated with the labels are produced
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Propagating labels
@@ -573,9 +569,7 @@ Example propagateLabels() inside class inherited from Block:
             auto newLabel = label;
 
             //calculate for a 1:2 ratio between this input and output0
-            newLabel.index -= input->totalElements();
             newLabel.index *= 2;
-            newLabel.index += output->totalElements();
 
             output->postLabel(newLabel);
         }
@@ -584,7 +578,7 @@ Example propagateLabels() inside class inherited from Block:
 Notes:
 
 * The input->labels() iterator contains only labels associated with consumed elements
-* The index calculation converts the index to a relative index to perform the multiplication and then back into an absolute index index in the output port domain
+* The index calculation performs a multiplication into the output port domain
 * The output port is accessed through a conventional Block API call
 * A label is posted to the output port though the same postLabel() API call
 * If labels are not posted to outputs, then they are dropped entirely in this block
