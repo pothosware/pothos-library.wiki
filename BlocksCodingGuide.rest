@@ -222,9 +222,9 @@ Example:
     public:
         MyBlock(args...)
         {
-            this->registerCall(POTHOS_FCN_TUPLE(MyBlock, getFoo));
-            this->registerCall(POTHOS_FCN_TUPLE(MyBlock, setBar));
-            this->registerCall(POTHOS_FCN_TUPLE(MyBlock, doBaz));
+            this->registerCall(this, POTHOS_FCN_TUPLE(MyBlock, getFoo));
+            this->registerCall(this, POTHOS_FCN_TUPLE(MyBlock, setBar));
+            this->registerCall(this, POTHOS_FCN_TUPLE(MyBlock, doBaz));
         }
 
         int getFoo(void) const;
@@ -739,7 +739,7 @@ MyHierachy.cpp
             this->connect(myBlockB, "0", this, "out0");
 
             //example registering a call on this topology
-            this->registerCall(POTHOS_FCN_TUPLE(MyHierachy, setFooBar));
+            this->registerCall(this, POTHOS_FCN_TUPLE(MyHierachy, setFooBar));
         }
 
         static Topology *make(args...)
@@ -821,7 +821,7 @@ Creating a slot
     public:
         MySlotBlock(args...)
         {
-            this->registerCall(POTHOS_FCN_TUPLE(MySlotBlock, eventHandler));
+            this->registerCall(this, POTHOS_FCN_TUPLE(MySlotBlock, eventHandler));
         }
 
         //The handler needs to handle the same number of arguments
