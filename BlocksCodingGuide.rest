@@ -805,8 +805,8 @@ Creating a signal
 
         void work(void)
         {
-            //emit signal takes a signal name, and any number of arguments
-            this->emitSignal("eventOccured", 1234, "example");
+            //call takes a signal name, and any number of arguments
+            this->callVoid("eventOccured", 1234, "example");
         }
     };
 
