@@ -46,6 +46,32 @@ and build the JSON block documentation into the module to be retrieved at runtim
      * |setter setParam2(paramKey2)
      **********************************************************************/
 
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Parameter widget entry type
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When not specified, the entry widget for a given property will appear as a line entry widget in the block properties panel. This can be modified with the "widget" option in the parameter description.
+
+Example use of widget option:
+::
+
+     * |param title The title of the plot
+     * |default "My title"
+     * |widget StringEntry()
+
+List of possible widget options:
+
+* ComboBox()
+* SpinBox()
+* StringEntry()
+* TODO
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Calls: setter vs initializer
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+TODO
+
 -------------------------------------------------------------------------
 JSON markup
 -------------------------------------------------------------------------
