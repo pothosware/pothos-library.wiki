@@ -64,13 +64,15 @@ The JSON markup is the intermediate format that stores all of the block descript
                 "args" : [
                     "paramKey1"
                 ],
-                "name" : "setParam1"
+                "name" : "setParam1",
+                "type" : "setter"
             },
             {
                 "args" : [
                     "paramKey2"
                 ],
-                "name" : "setParam2"
+                "name" : "setParam2",
+                "type" : "setter"
             }
         ],
         "categories" : [
