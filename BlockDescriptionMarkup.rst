@@ -61,10 +61,32 @@ Example use of widget option:
 
 List of possible widget options:
 
-* ComboBox()
-* SpinBox()
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ComboBox
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+ComboBox widget (aka drop-down) for displaying an enumerated set of options.
+The list of options comes from the user provided fields: *"|option [Name] value"*.
+If the user provides *"|option..."* fields, the ComboBox() widget will be automatically chosen.
+
+**ComboBox(editable=true)**
+
+Optional parameters: editable=true, or editable=false. When not specified editable is false.
+When editable is true, the ComboBox can be edited by the user to provide custom values.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpinBox
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpinBox
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+* SpinBox(minimum=0, maximum=10)
+* DoubleSpinBox(minimum=0.0, maximum=1.0, step=0.01, decimals=2)
 * StringEntry()
-* TODO
+* LineEdit()
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Calls: setter vs initializer
