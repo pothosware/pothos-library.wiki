@@ -120,7 +120,20 @@ This is the default widget when the user does not specify the *widget* field or 
 Calls: setter vs initializer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-TODO
+::
+
+     * |factory /path/in/the/block/registry(paramKey0, paramKey1)
+     * |initializer setParam1(paramKey1)
+     * |setter setParam2(paramKey2)
+
+A method call on the block can either be an **initializer** or a **setter**.
+
+* A **initializer** method can only be called once.
+  Changing a parameter passed into an initializer would constitute a critical change,
+  and the block must therefore be recreated from the factory, and then the initializer applied.
+* A **setter** method can be called an arbitrary number of times.
+  When a setter's parameter is changed, the block is not re-created,
+  rather, only the setters that have changed parameters are called.
 
 -------------------------------------------------------------------------
 JSON markup
