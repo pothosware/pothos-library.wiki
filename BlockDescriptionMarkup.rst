@@ -145,6 +145,19 @@ A method call on the block can either be an **initializer** or a **setter**.
   When a setter's parameter is changed, the block is not re-created,
   rather, only the setters that have changed parameters are called.
 
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Escaping special characters
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Many of the markup fields use special character tokens, like brackets, to separate out the sub-fields.
+To use a literal bracket in bracket-delineated field, simply escape the bracket with a backslash.
+
+Example escaping a literal bracket:
+::
+
+     * |option [Option \[1\]] 1
+     * |option [Option \[2\]] 2
+
 -------------------------------------------------------------------------
 JSON markup
 -------------------------------------------------------------------------
