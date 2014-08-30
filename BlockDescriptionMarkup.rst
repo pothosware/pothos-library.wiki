@@ -50,43 +50,71 @@ and build the JSON block documentation into the module to be retrieved at runtim
 Parameter widget entry type
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-When not specified, the entry widget for a given property will appear as a line entry widget in the block properties panel. This can be modified with the "widget" option in the parameter description.
-
-Example use of widget option:
-::
-
-     * |param title The title of the plot
-     * |default "My title"
-     * |widget StringEntry()
-
-List of possible widget options:
+When not specified, the entry widget for a given property will appear as a line entry widget in the block properties panel. This can be modified with the "widget" field in the parameter description.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ComboBox
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-ComboBox widget (aka drop-down) for displaying an enumerated set of options.
-The list of options comes from the user provided fields: *"|option [Name] value"*.
-If the user provides *"|option..."* fields, the ComboBox() widget will be automatically chosen.
+::
 
-**ComboBox(editable=true)**
+     * |widget ComboBox(editable=true)
+     * |option [Option 1] 1
+     * |option [Option 2] 2
 
+ComboBox widget (aka drop-down) displays an enumerated set of options.
+The list of options comes from the user provided *option* fields.
+If the user provides *option* fields, but does not specify the *widget* field,
+then the ComboBox() widget will be automatically chosen.
 Optional parameters: editable=true, or editable=false. When not specified editable is false.
-When editable is true, the ComboBox can be edited by the user to provide custom values.
+When editable is true, the ComboBox can be edited by the user to provide additional custom values.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 SpinBox
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+::
+
+     * |widget SpinBox(minimum=–2147483648, maximum=2147483647)
+
+SpinBox provides an integer entry widget with increment and decrement buttons.
+Optional parameters are minimum and maximum which impose a limit on possible integers entered into the widget.
+When not specified, the minimum and maximum use the full signed integer range.
+
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-SpinBox
+DoubleSpinBox
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+::
 
-* SpinBox(minimum=0, maximum=10)
-* DoubleSpinBox(minimum=0.0, maximum=1.0, step=0.01, decimals=2)
-* StringEntry()
-* LineEdit()
+     * |widget DoubleSpinBox(minimum=-1e12, maximum=1e12, step=0.01, decimals=2)
+
+DoubleSpinBox provides an floating-point entry widget with increment and decrement buttons.
+Optional parameters are minimum, maximum, step, and decimals.
+The minimum and maximum control the range, step controls the increment and decrement step size,
+and decimals controls the displayable precision of the floating-point number.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+StringEntry
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+::
+
+     * |widget StringEntry()
+
+The StringEntry widget allows the user to edit a string-type parameter without enclosing the contents in quotes. If the user enters bob, the actual value that gets passed into the evaluator is "bob".
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+LineEdit
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+::
+
+     * |widget LineEdit()
+
+The LineEdit widget creates a single editable line which can contain any expression string.
+This is the default widget when the user does not specify the *widget* field or any *options* fields.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Calls: setter vs initializer
