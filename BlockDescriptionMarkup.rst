@@ -56,6 +56,8 @@ When not specified, the entry widget for a given property will appear as a line 
 ComboBox
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+.. image:: http://geocap.atlassian.net/wiki/download/attachments/1933336/qcombobox.png?version=1&modificationDate=1302249831444&api=v2
+
 ::
 
      * |widget ComboBox(editable=true)
@@ -73,6 +75,8 @@ When editable is true, the ComboBox can be edited by the user to provide additio
 SpinBox
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+.. image:: http://geocap.atlassian.net/wiki/download/attachments/1933336/qspinbox.png?version=1&modificationDate=1302250171437&api=v2
+
 ::
 
      * |widget SpinBox(minimum=–2147483648, maximum=2147483647)
@@ -84,6 +88,8 @@ When not specified, the minimum and maximum use the full signed integer range.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 DoubleSpinBox
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. image:: http://geocap.atlassian.net/wiki/download/attachments/1933336/qdoublespinbox.png?version=1&modificationDate=1302249831444&api=v2
 
 ::
 
@@ -98,6 +104,8 @@ and decimals controls the displayable precision of the floating-point number.
 StringEntry
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+.. image:: http://geocap.atlassian.net/wiki/download/attachments/1933336/qlineedit.png?version=1&modificationDate=1302249831444&api=v2
+
 ::
 
      * |widget StringEntry()
@@ -108,6 +116,8 @@ The StringEntry widget allows the user to edit a string-type parameter without e
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 LineEdit
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. image:: http://geocap.atlassian.net/wiki/download/attachments/1933336/qlineedit.png?version=1&modificationDate=1302249831444&api=v2
 
 ::
 
@@ -138,6 +148,8 @@ A method call on the block can either be an **initializer** or a **setter**.
 -------------------------------------------------------------------------
 JSON markup
 -------------------------------------------------------------------------
+
+.. image:: http://i.imgur.com/znCdc1c.png
 
 The JSON markup is the intermediate format that stores all of the block description information in a highly structured manner suitable as input to the GUI.
 
