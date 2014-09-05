@@ -712,6 +712,42 @@ Notes:
 * The topology would cease execution and destruct if the function exited.
 
 ^^^^^^^^^^^^^^^^^^^^^^^
+Live reconfiguration
+^^^^^^^^^^^^^^^^^^^^^^^
+
+A topology can be reconfigured while its executing.
+Simply create new blocks, call combinations of connect() and disconnect()
+to create the new desired data flow paths, then call commit().
+The commit method() is resonsible for removing old connections and creating new ones in a thread-safe manner.
+The parts of the topology that are exclusively separate from the changes
+continue to execute while the topology reconfigures as if nothing happened.
+
+::
+
+    //instantiate a topology
+    Pothos::Topology topology;
+
+    //connect the producer to the consumer
+    topology.connect(myDataProducer0, "X", myDataConsumer, "Y");
+
+    //execute the topology to perform useful work
+    topology.commit()
+
+    //wait for some external event...
+
+    //replace the data producer with another
+    topology.disconnect(myDataProducer0, "X", myDataConsumer, "Y");
+    topology.connect(myDataProducer1, "X", myDataConsumer, "Y");
+
+    //commit the new design while the topology is still active
+    topology.commit()
+
+**More notes on thread safety:**
+The topology can reconfigure the design in a thread-safe way.
+However, the topology object itself is not thread-safe.
+The user should only call connect(), disconnect(), and commit() from only one thread-context at a time.
+
+^^^^^^^^^^^^^^^^^^^^^^^
 Hierarchies of blocks
 ^^^^^^^^^^^^^^^^^^^^^^^
 
