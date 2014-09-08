@@ -121,7 +121,7 @@ FileEntry
      * |widget FileEntry(mode=open)
 
 The FileEntry widget allows the user to enter a string-type parameter that represents a file path.
-Like the StringEntry widget, the FileEntry entry widget deals with quotes without displaying them in the entry box. Also, the FileEntry widget provides a button that opens a file entry dialog to browse the file system for an "open" or "save" file path.
+Like the StringEntry widget, the FileEntry entry widget handles quotes without displaying them in the entry box. Also, the FileEntry widget provides a button that launches an "open" or "save" file browser dialog.
 Required parameters: mode=save or mode=open to control the type of file dialog.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
