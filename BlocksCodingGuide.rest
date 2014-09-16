@@ -882,6 +882,34 @@ Connecting a signal to a slot is no different than connecting an output port to 
     Pothos::Topology t;
     t.connect(mySignalBlock, "eventOccured", mySlotBlock, "eventHandler");
 
+^^^^^^^^^^^^^^^^^^^^^^^
+Registering a probe
+^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/code_guide_probe.png
+
+A probe is a special type of signal+slot combo that allows
+a slot to trigger a readback signal from an arbitrary registered call.
+
+::
+
+    class MyProbeBlock : public Pothos::Block
+    {
+    public:
+        MyProbeBlock(args...)
+        {
+            this->registerCall(this, POTHOS_FCN_TUPLE(MyProbeBlock, value));
+
+            //create "probeValue" slot to trigger "valueTriggered" signal...
+            this->registerProbe("value");
+        }
+
+        double value(void) const
+        {
+            //TODO: return some sort of value...
+        }
+    };
+
 ---------------------------------------------------------------------
 Buffer access API
 ---------------------------------------------------------------------
