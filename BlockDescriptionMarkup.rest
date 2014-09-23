@@ -40,6 +40,7 @@ and build the JSON block documentation into the module to be retrieved at runtim
      * |option [Option 1] 1
      * |option [Option 2] 2
      * |default 1
+     * |tab Advanced
      *
      * |factory /path/in/the/block/registry(paramKey0, paramKey1)
      * |setter setParam1(paramKey1)
@@ -252,7 +253,8 @@ The JSON markup is the intermediate format that stores all of the block descript
                         "name" : "Option 2",
                         "value" : "2"
                     }
-                ]
+                ],
+                "tab" : "Advanced"
             },
         ],
         "path" : "/path/in/the/block/registry"
