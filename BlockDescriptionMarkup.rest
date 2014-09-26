@@ -138,6 +138,26 @@ LineEdit
 The LineEdit widget creates a single editable line which can contain any expression string.
 This is the default widget when the user does not specify the *widget* field or any *options* fields.
 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+DTypeChooser
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+::
+
+    * |widget DTypeChooser(float=1,cfloat=1,int=1,cint=1)
+
+The DTypeChooser widget creates a ComboBox to selected from standard data types.
+The optional keys provided to DTypeChooser control what options are made available.
+Currently, 6 different keys are supported.
+Simply specify keyName=1 to enable the types associated with the key.
+
+* float - float and double
+* cfloat - complex float and complex double
+* int - all signed fixed width integer types (8, 16, 32, 64 bits)
+* cint - complex signed fixed width integer types (8, 16, 32, 64 bits)
+* uint - all unsigned fixed width integer types (8, 16, 32, 64 bits)
+* cuint - complex unsigned fixed width integer types (8, 16, 32, 64 bits)
+
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Calls: setter vs initializer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
