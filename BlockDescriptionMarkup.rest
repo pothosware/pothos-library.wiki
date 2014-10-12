@@ -159,6 +159,25 @@ Simply specify keyName=1 to enable the types associated with the key.
 * cuint - complex unsigned fixed width integer types (8, 16, 32, 64 bits)
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Parameter preview
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+     * |param paramKey1[Parameter1 Name] A helpful description of parameter1.
+     * This parameter will not be visible in the GUI's graph editor page.
+     * |preview disable
+
+The preview control specifies whether or not the parameter gets displayed on the graph editor block.
+When not specified, the parameter preview is always visible.
+Possible values for preview:
+
+* enable - always show the preview (default when unspecified)
+* disable - never show the preview
+* valid - only show when the value is non-empty/non-zero
+* invalid - only show when the value is empty/zero
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Calls: setter vs initializer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
