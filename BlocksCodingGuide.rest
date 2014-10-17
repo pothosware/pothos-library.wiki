@@ -96,11 +96,7 @@ CMakeLists.txt
     project(MyBlock)
     enable_language(CXX)
 
-    if (NOT POTHOS_MODULE_PATH)
-        set(POTHOS_MODULE_PATH "${CMAKE_INSTALL_PREFIX}/share/Pothos/cmake/Modules")
-    endif()
-
-    include(${POTHOS_MODULE_PATH}/PothosUtil.cmake)
+    find_package(Pothos CONFIG REQUIRE)
 
     ########################################################################
     # Module setup
