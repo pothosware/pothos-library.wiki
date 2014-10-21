@@ -288,7 +288,7 @@ Therfore an input port named "x" is in no way related to an output port of the s
 
 **Streaming elements and port data types:**
 The second argument to setupInput() and setupOutput() is the data type descriptor for a stream element.
-When not specified, this defaults to "byte" or 1 byte per element.
+When not specified, this defaults to "unknown" with a size of 1 byte per element.
 Ports that are not intended for streaming data can ignore this data type argument.
 
 Example:
