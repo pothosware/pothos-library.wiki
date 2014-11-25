@@ -20,8 +20,8 @@ Proxy server
 
 The proxy server is an application that must be executed on the remote host.
 Once the server is active, a client can connect and interact with RPC objects.
-To avoid crashing the server, clients generally connect to the server
-only to spawn another server to actually interact with.
+To avoid crashing the server, clients connect to the server
+and then automatically spawn another server to actually interact with.
 Its the second server which will susceptible to crashing when buggy objects are instantiated.
 
 Spawn the proxy server on the defeault port, bind to all interfaces:
