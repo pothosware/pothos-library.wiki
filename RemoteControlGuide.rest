@@ -117,8 +117,8 @@ Use environment and proxy to instantiate a FooBar:
     fb0.callVoid("setBar", 123);
     auto bar = fb0.call<int>("getBar");
 
-**Note:** The "managed" string argument represents environment for native C++ objects.
-This argument is different for other language interfaces.
+**Note:** The "managed" string argument represents the environment for native C++ objects
+(hence ManagedClass). This argument is different for other language interfaces.
 
 ^^^^^^^^^^^^^^^^^^^^^^
 Remote environments
@@ -142,7 +142,7 @@ Example creating a remote proxy environment:
 **Caveats:** The arguments passed into function calls or returned by function calls
 must be either remote proxies in the same environment,
 or registered with the `serialization library`_.
-we provide serialization for most native data types and containers.
+We provide serialization for most native data types and containers.
 
 .. _`serialization library`: https://github.com/pothosware/pothos-library/wiki/ExtendingSerialization
 
@@ -188,7 +188,7 @@ a Pythonic block API for users who want to write processing IP in python.
 
 **Caveats:** The arguments passed into function calls or returned by function calls
 must be either proxies in the same environment, or have registered conversions.
-we provide converters for most native data types and containers.
+We provide converters for most native data types and containers.
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Overhead notes
