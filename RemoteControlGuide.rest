@@ -50,5 +50,153 @@ So there really needs to be unrestricted network access bewteen any two hosts in
 This is usually not a problem for a beowulf cluster type of situation.
 
 ---------------------------------------------------------------------
-Example code
+Proxy environments
 ---------------------------------------------------------------------
+
+The proxy API and proxy environment provide a RPC-like interface.
+An environment is an entry point for creating proxy objects,
+usually for accessing classes to construct objects within that environment.
+An environment could be local or remote, it could be for native C++ code,
+or for high level languages like Python or Java.
+
+^^^^^^^^^^^^^^^^^^^^^^
+Native objects
+^^^^^^^^^^^^^^^^^^^^^^
+
+Users can construct and make calls on native C++ objects through the proxy interface.
+To make a class, class instances, and functions calls available,
+classes are exported into the proxy system using Pothos::ManagedClass.
+Its typical to find a ManagedClass description at the bottom of a 
+C++ file in the pothos-library.
+
+Register FooBar with ManagedClass in a C++ file:
+::
+
+    class FooBar
+    {
+    public:
+
+        FooBar(int bar)
+        {
+           _bar = bar;
+        }
+
+        void setBar(int bar)
+        {
+           _bar = bar;
+        }
+
+        int getBar(void)
+        {
+           return _bar;
+        }
+
+        int _bar;
+    };
+
+    #include <Pothos/Managed.hpp>
+    static auto managedFooBar = Pothos::ManagedClass()
+        .registerConstructor<FooBar, int>()
+        .registerMethod(POTHOS_FCN_TUPLE(FooBar, setBar))
+        .registerMethod(POTHOS_FCN_TUPLE(FooBar, getBar))
+        .registerField(POTHOS_FCN_TUPLE(FooBar, _bar))
+        .commit("FooBar");
+
+Use environment and proxy to instantiate a FooBar:
+::
+
+    #include <Pothos/Proxy.hpp>
+
+    auto env = Pothos::ProxyEnvironment::make("managed");
+    auto FooBar = env->findProxy("FooBar");
+
+    //create an instance
+    auto fb0 = FooBar.callProxy("new");
+
+    //make function calls
+    fb0.callVoid("setBar", 123);
+    auto bar = fb0.call<int>("getBar");
+
+**Note:** The "managed" string argument represents environment for native C++ objects.
+This argument is different for other language interfaces.
+
+^^^^^^^^^^^^^^^^^^^^^^
+Remote environments
+^^^^^^^^^^^^^^^^^^^^^^
+
+The remote client API connects to a proxy server
+and instantiates an environment that works across the network.
+The environment and proxy interfaces remain exactly the same.
+
+Example creating a remote proxy environment:
+::
+
+    #include <Pothos/Proxy.hpp>
+    #include <Pothos/Remote.hpp>
+
+    Pothos::RemoteClient client("tcp://serverName");
+    auto env = client.makeEnvironment("managed");
+
+    //...
+
+**Caveats:** The arguments passed into function calls or returned by function calls
+must be either remote proxies in the same environment,
+or registered with the `serialization library`_.
+we provide serialization for most native data types and containers.
+
+.. _`serialization library`: https://github.com/pothosware/pothos-library/wiki/ExtendingSerialization
+
+^^^^^^^^^^^^^^^^^^^^^^
+Language support
+^^^^^^^^^^^^^^^^^^^^^^
+
+Using the same generic proxy environment API, we can also interface with other languages,
+provided that a wrapper has been created for that language.
+As of writing this wiki page, there is support for Python and Java.
+
+Example calling into Python from Pothos::Proxy.
+Lets call into Python's regular expression module:
+::
+
+    auto env = Pothos::ProxyEnvironment::make("python");
+    auto re = env->findProxy("re");
+    auto m = re.callProxy("search", "(?<=abc)def", "abcdef");
+    auto group = m.call<std::string>("group", 0);
+
+^^^^^^^^^^^^^^^^^^^^^^
+Language bindings
+^^^^^^^^^^^^^^^^^^^^^^
+
+Language bindings are different than language support.
+They allow the high level language to call into the C++ proxy API.
+As of writing this wiki page, there are Python bindings to make
+a Pythonic block API for users who want to write processing IP in python.
+
+::
+
+    import Pothos
+    env = Pothos.ProxyEnvironment("managed")
+
+    FooBar = env.findProxy("FooBar")
+
+    //create an instance
+    fb0 = FooBar.new()
+
+    //make function calls
+    fb0.setBar(123)
+    bar = fb0.getBar()
+
+**Caveats:** The arguments passed into function calls or returned by function calls
+must be either proxies in the same environment, or have registered conversions.
+we provide converters for most native data types and containers.
+
+^^^^^^^^^^^^^^^^^^^^^^^
+Overhead notes
+^^^^^^^^^^^^^^^^^^^^^^^
+
+It should go without saying that there is overhead associated with using the proxy interface.
+Even when the objects are local and native C++, its still more work than a simple function call.
+So its a trade-off to increase flexibility at the expense of added complexity.
+That being said, the practical use of the proxy RPC environment stuff is to
+remote deploy and configure processing IP.
+It does not play an active role in the data flows themselves.
