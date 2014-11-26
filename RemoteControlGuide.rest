@@ -120,6 +120,11 @@ Use environment and proxy to instantiate a FooBar:
 **Note:** The "managed" string argument represents the environment for native C++ objects
 (hence ManagedClass). This argument is different for other language interfaces.
 
+For more details, check out the Doxygen docs:
+
+* http://pothosware.github.io/pothos/classPothos_1_1ProxyEnvironment.html
+* http://pothosware.github.io/pothos/classPothos_1_1Proxy.html
+
 ^^^^^^^^^^^^^^^^^^^^^^
 Remote environments
 ^^^^^^^^^^^^^^^^^^^^^^
