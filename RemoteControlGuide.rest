@@ -197,7 +197,7 @@ Overhead notes
 
 It should go without saying that there is overhead associated with using the proxy interface.
 Even when the objects are local and native C++, its still more work than a simple function call.
-So its a trade-off to increase flexibility at the expense of added complexity.
+The interface is a trade-off to increase flexibility at the expense of added complexity.
 That being said, the practical use of the proxy RPC environment stuff is to
 remote deploy and configure processing IP.
 It does not play an active role in the data flows themselves.
