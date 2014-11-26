@@ -172,6 +172,7 @@ They allow the high level language to call into the C++ proxy API.
 As of writing this wiki page, there are Python bindings to make
 a Pythonic block API for users who want to write processing IP in python.
 
+The FooBar example again, but from Python:
 ::
 
     import Pothos
