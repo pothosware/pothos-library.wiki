@@ -996,8 +996,10 @@ The custom buffer memory allows a block to integrate with DMA device such as a P
 The memory buffers allocated for the DMA device can be used directly with the input and output streams
 to support zero-copy interconnections between processing blocks.
 
-See the Pothos OpenCl project page for a good example of this feature:
-https://github.com/pothosware/pothos-opencl
+See the Pothos OpenCl and Zynq toolkit pages for good examples of this feature:
+
+* https://github.com/pothosware/pothos-opencl/wiki
+* https://github.com/pothosware/pothos-zynq/wiki
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Specifying the domain
