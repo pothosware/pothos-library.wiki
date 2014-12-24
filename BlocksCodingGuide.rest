@@ -1075,9 +1075,11 @@ These overloaded methods allow for interaction with the execution engine.
 
 * `BufferManager interface class`_
 * `Example BufferManager for OpenCL`_
+* `Example BufferManager for Zynq`_
 
 .. _`BufferManager interface class`: https://github.com/pothosware/pothos-library/blob/master/include/Pothos/Framework/BufferManager.hpp
 .. _`Example BufferManager for OpenCL`: https://github.com/pothosware/pothos-opencl/blob/master/OpenClBufferManager.cpp
+.. _`Example BufferManager for Zynq`: https://github.com/pothosware/pothos-zynq/blob/master/blocks/ZynqBufferManager.cpp
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Providing buffer managers
