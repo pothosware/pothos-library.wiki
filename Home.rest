@@ -1,0 +1,14 @@
+====================================================
+The Pothos Library
+====================================================
+
+This is the wiki project site for the Pothos library.
+The Pothos library is responsible for the underlying implementation of the Pothos Framework,
+the plugin tree, remote object support, blocks, topologies, scheduling, threading, and the PothosUtil.
+All other components (aside from `pothos-serialization`_) link must against this library.
+
+.. _`pothos-serialization`: https://github.com/pothosware/pothos-serialization
+
+You may not have noticed this project since it has been git-subtree'd into the top level build project,
+and mostly very heavily linked to from the top level wiki: https://github.com/pothosware/pothos/wiki
+All issues and wiki pages specifically pertaining to the pothos-library component are hosted here.
