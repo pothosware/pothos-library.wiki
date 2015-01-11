@@ -19,9 +19,58 @@ Terminology
 Actor model
 ---------------------------------------------------------------------
 
+The `Actor model`_ is the conceptual basis for concurrent computation in the Pothos scheduler.
+Every processing block fundamentally behaves as an actor in the system.
+The actor model gives us a design methodology and concurrency model
+to make assumptions that guarantee thread-safety and parallelism.
+
+* All blocks are independent entities and may operate concurrently.
+* Each block has an internal state with protected sequential access.
+* Each block has the ability to send and receive messages to other blocks.
+
 ---------------------------------------------------------------------
 Thread pools
 ---------------------------------------------------------------------
+
+Thread pools are groups of threads that execute useful work among a set of blocks.
+Thread pools are highly configurable and different thread pools can be associated with different sets of actors. This allows users to carefully configure and partition processing resources.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Thread per block default
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+By default, every block is created with a thread pool of one thread.
+This model is known as "thread-per-block" and is generally regarded as a safe default with very little side-effects. This is because every block can potentially perform work simultaneously so long as they have input/output resources available.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Many threads many blocks
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A thread pool with M threads can be applied to N blocks.
+
+Processors have a finite number of cores and having more threads than cores does not necessarily equate with additional performance. In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block with available resources.
+Properly using thread pools can increase throughput and reduce latency of a design by spending less time waking and notifying in system calls.
+
+However, there are possible side-effects. For example, a source block may wait on OS resources such as a network socket using select() or poll(). That thread context is now sleeping in a system call rather that performing useful computational work. If we created a thread in the pool for each CPU core, we are now missing an opportunity for one of those cores to be working.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Advanced thread options
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Thread pools are not only configurable in terms of the number of threads.
+Each thread pool has additional configuration options such as priority, affinity, and scheduling mechanics.
+
+**Priority:** Increase or decrease the scheduling priority of the threads.
+This affects how the operating system schedules thread execution.
+Use increased priority to decrease latency or response time in path-critical blocks.
+Or use decreased priority to ease the scheduling burden on non-critical blocks.
+
+**Affinity:** Assign all threads in the pool to a particular set of processors or NUMA nodes.
+Use this to allocate processing resources, or to more carefully navigate the flow of data across NUMA boundaries.
+
+**Yield:** This answers the question of what threads should do when no work is available.
+The yield option modifies the scheduling mechanics by selecting whether to wait on system calls
+or to spin in userspace until data becomes available. Spinning can reduce latency at the expense of the wasting processor cycles and heat.
 
 ---------------------------------------------------------------------
 Passing data
