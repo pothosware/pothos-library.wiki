@@ -73,13 +73,26 @@ The yield option modifies the scheduling mechanics by selecting whether to wait 
 or to spin in userspace until data becomes available. Spinning can reduce latency at the expense of the wasting processor cycles and heat.
 
 ---------------------------------------------------------------------
-Passing data
+Message passing
 ---------------------------------------------------------------------
 
----------------------------------------------------------------------
-Back-pressure
----------------------------------------------------------------------
+The flow of data between blocks is implemented on top of `message passing`_.
+Messages between blocks can be buffers, labels, and arbitrary objects.
+Although many blocks appear operate on continuous streaming data,
+this continuous stream is actually composed of discrete message buffers.
 
----------------------------------------------------------------------
+.. _`message passing`: http://en.wikipedia.org/wiki/Message_passing
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Atomic queues
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Every port on every port has a queue for each type of data like buffers, labels, slots, and arbitrary messages. Each queue is protected by its own spin lock which allows for very fast and efficient exchange of data without the need to make system calls into the OS. The assumption is that contention must be small for any particular queue.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Buffer pools
----------------------------------------------------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Back-pressure
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
