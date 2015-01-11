@@ -1,0 +1,36 @@
+.. contents:: Scheduler explained table of contents
+
+---------------------------------------------------------------------
+Terminology
+---------------------------------------------------------------------
+
+* **Block** - a customizable worker unit that processes data and produces output
+* **Topology** - a collection of blocks and connections that perform useful work
+* **Actor** - a concurrency computational primitive from the `Actor model`_
+* **Thread** - an independent scheduling of execution (`Computing thread`_)
+* **Affinity** - an association with a set of processors (`Processor affinity`_)
+* **Thread Pool** - a group of threads that execute processing on the Actors
+
+.. _`Actor model`: http://en.wikipedia.org/wiki/Actor_model
+.. _`Computing thread`: http://en.wikipedia.org/wiki/Thread_%28computing%29
+.. _`Processor affinity`: http://en.wikipedia.org/wiki/Processor_affinity
+
+---------------------------------------------------------------------
+Actor model
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+Thread pools
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+Passing data
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+Back-pressure
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+Buffer pools
+---------------------------------------------------------------------
