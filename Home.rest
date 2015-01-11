@@ -10,5 +10,7 @@ All other components (aside from `pothos-serialization`_) link must against this
 .. _`pothos-serialization`: https://github.com/pothosware/pothos-serialization
 
 You may not have noticed this project since it has been git-subtree'd into the top level build project,
-and mostly very heavily linked to from the top level wiki: https://github.com/pothosware/pothos/wiki
+and mostly very heavily linked to from the `top level wiki`_.
 All issues and wiki pages specifically pertaining to the pothos-library component are hosted here.
+
+.. _`top level wiki`: https://github.com/pothosware/pothos/wiki
