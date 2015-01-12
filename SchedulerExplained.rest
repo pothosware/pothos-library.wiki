@@ -127,9 +127,23 @@ Buffer manager
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 A buffer manager is a pool of buffers associated with every output port.
+A buffer manager can present a variety of underlying buffer mechanics.
+The default manager is simply a pool of several slab-allocated buffers from malloc.
+
+**Circularly mapped memory:**
+Doubly-mapped or circularly-mapped memory is a popular optimization to continuously feed blocks that have a rolling input window (example FIR filter). These algorithm would suffer from discontiguous memory.
+Fortunately, there is a circularly-mapped implementation of the buffer manager specifically for this use-case.
+
+**DMA driver provided memory:**
+Devices can provide pools or slabs of driver allocated memory through a custom buffer manager.
+This buffer manager can be installed into the output port of the DMA source block or the output port of the block upstream to the DMA sink block.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Buffer accumulator
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 A buffer accumulator is a queue of buffers associated with every input port.
+The buffer accumulator is not an ordinary queue.
+It handles reassembly of contiguous chunks of memory,
+and deals with the memory wrap-around from the circular buffer.
+The goal is to provide the biggest contigious memory regions possible for the consumer.
