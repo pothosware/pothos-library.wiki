@@ -114,10 +114,22 @@ These resources automatically replenish when upstream consumers release all refe
 Buffer management
 ---------------------------------------------------------------------
 
+Flexible buffer management is one of the highlights of Pothos.
+The goal of buffer management is to make the best use of memory possible,
+to avoid copying, to integrate with DMA devices, and to be in-general flexible with memory.
+
+* Many hardware device drivers allocate their own memory. Pothos provides API hooks to effectivly integrate the memory provided by the driver to avoid copying and to directly use that memory in upstream and downstream blocks.
+
+* Consider a block that inspects an input and applies a label. Consider a block that routes an input stream to one or more output ports. Consider a block that detects a start of frame in a stream and forwards that chunk of memory as an output message. All of these blocks consume input memory without mutating it. All of them can forward this memory downstream without a single memory copy.
+
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Buffer manager
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+A buffer manager is a pool of buffers associated with every output port.
+
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Buffer accumulator
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A buffer accumulator is a queue of buffers associated with every input port.
