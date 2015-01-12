@@ -33,14 +33,16 @@ Thread pools
 ---------------------------------------------------------------------
 
 Thread pools are groups of threads that execute useful work among a set of blocks.
-Thread pools are highly configurable and different thread pools can be associated with different sets of actors. This allows users to carefully configure and partition processing resources.
+Thread pools are highly configurable and different thread pools can be associated with different sets of actors.
+This allows users to carefully configure and partition processing resources.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Thread per block default
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 By default, every block is created with a thread pool of one thread.
-This model is known as "thread-per-block" and is generally regarded as a safe default with very little side-effects. This is because every block can potentially perform work simultaneously so long as they have input/output resources available.
+This model is known as "thread-per-block" and is generally regarded as a safe default with very little side-effects.
+This is because every block can potentially perform work simultaneously so long as they have input/output resources available.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Many threads many blocks
@@ -48,10 +50,13 @@ Many threads many blocks
 
 A thread pool with M threads can be applied to N blocks.
 
-Processors have a finite number of cores and having more threads than cores does not necessarily equate with additional performance. In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block with available resources.
+Processors have a finite number of cores and having more threads than cores does not necessarily equate with additional performance.
+In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block with available resources.
 Properly using thread pools can increase throughput and reduce latency of a design by spending less time waking and notifying in system calls.
 
-However, there are possible side-effects. For example, a source block may wait on OS resources such as a network socket using select() or poll(). That thread context is now sleeping in a system call rather that performing useful computational work. If we created a thread in the pool for each CPU core, we are now missing an opportunity for one of those cores to be working.
+However, there are possible side-effects. For example, a source block may wait on OS resources such as a network socket using select() or poll().
+That thread context is now sleeping in a system call rather that performing useful computational work. If we created a thread in the pool for each CPU core,
+we are now missing an opportunity for one of those cores to be working.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Advanced thread options
@@ -87,12 +92,32 @@ this continuous stream is actually composed of discrete message buffers.
 Atomic queues
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Every port on every port has a queue for each type of data like buffers, labels, slots, and arbitrary messages. Each queue is protected by its own spin lock which allows for very fast and efficient exchange of data without the need to make system calls into the OS. The assumption is that contention must be small for any particular queue.
-
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Buffer pools
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Every port on every port has a queue for each type of data like buffers, labels, slots, and arbitrary messages.
+Each queue is protected by its own spin lock which allows for very fast and efficient exchange of data without the need to make system calls into the OS.
+The assumption is that contention must be small for any particular queue.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Back-pressure
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The queues are fundamentally non-blocking, and will expand in capacity if need-be.
+What happens when a down-stream block consumes slower than an upstream producer?
+There would be an infinite growth in queue size and the system's memory would be entirely consumed.
+
+This is obviously not acceptable in a real-time data flow system.
+Fortunately, all flows have a back-pressure mechanism based on finite resources.
+Specifically, every output port has a fixed-size pool of buffers, and a fixed-size pool of message tokens.
+When a block depletes an output resource, it will no-longer get called to perform work until that resource replenishes.
+These resources automatically replenish when upstream consumers release all references to the resource.
+
+---------------------------------------------------------------------
+Buffer management
+---------------------------------------------------------------------
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Buffer manager
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Buffer accumulator
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
