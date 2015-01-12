@@ -56,8 +56,6 @@ Many threads many blocks
 
 .. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadsMN.png
 
-A thread pool with M threads can be applied to N blocks.
-
 Processors have a finite number of cores and having more threads than cores does not necessarily equate with additional performance.
 In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block with available resources.
 Properly using thread pools can increase throughput and reduce latency of a design by spending less time waking and notifying in system calls.
