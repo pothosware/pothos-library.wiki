@@ -9,7 +9,7 @@ Terminology
 * **Actor** - a concurrency computational primitive from the `Actor model`_
 * **Thread** - an independent scheduling of execution (`Computing thread`_)
 * **Affinity** - an association with a set of processors (`Processor affinity`_)
-* **Thread Pool** - a group of threads that execute processing on the Actors
+* **Thread Pool** - a group of threads that execute processing on the actors
 
 .. _`Actor model`: http://en.wikipedia.org/wiki/Actor_model
 .. _`Computing thread`: http://en.wikipedia.org/wiki/Thread_%28computing%29
@@ -49,6 +49,7 @@ Thread per block default
 By default, every block is created with a thread pool of one thread.
 This model is known as "thread-per-block" and is generally regarded as a safe default with very little side-effects.
 This is because every block can potentially perform work simultaneously so long as they have input/output resources available.
+It is up to the operating system to effectively schedule the execution of threads.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Many threads many blocks
@@ -56,13 +57,14 @@ Many threads many blocks
 
 .. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadsMN.png
 
-Processors have a finite number of cores and having more threads than cores does not necessarily equate with additional performance.
-In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block with available resources.
+Processors have a finite number of cores, and having more threads than cores does not necessarily equate with additional performance.
+In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block that has available resources.
 Properly using thread pools can increase throughput and reduce latency of a design by spending less time waking and notifying in system calls.
 
 However, there are possible side-effects. For example, a source block may wait on OS resources such as a network socket using select() or poll().
-That thread context is now sleeping in a system call rather that performing useful computational work. If we created a thread in the pool for each CPU core,
-we are now missing an opportunity for one of those cores to be working.
+That thread context is now sleeping in a system call rather that performing useful computational work.
+If we created a pool with only one thread for each CPU core,
+then are missing an opportunity for one of those cores to be performing work while the source blocks in a system call.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Advanced thread options
