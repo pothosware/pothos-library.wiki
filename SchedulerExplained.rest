@@ -58,7 +58,7 @@ Many threads many blocks
 
 Processors have a finite number of cores, and having more threads than cores does not necessarily equate with additional performance.
 In-fact, it can hurt performance. Rather than going to sleep and waiting for new resources to become available, a thread can continue to process another block that has available resources.
-Properly using thread pools can increase throughput and reduce latency of a design by spending less time waking and notifying in system calls.
+Properly using thread pools can increase throughput and reduce the latency of a design by spending less time overall in thread waits and notifying other threads through system calls.
 
 However, there are possible side-effects. For example, a source block may wait on OS resources such as a network socket using select() or poll().
 That thread context is now sleeping in a system call rather that performing useful computational work.
