@@ -137,7 +137,7 @@ to avoid copying, to integrate with DMA devices, and to be generally flexible wi
 Many hardware device drivers allocate their own memory. Pothos provides API hooks to effectively integrate the memory provided by the driver to avoid copying and to directly use that memory in upstream and downstream blocks.
 
 **Non-mutating/forwarding blocks:**
-There are a class of processing blocks whose ancillary task is passive because it does not involve muting memory. Consider a block that inspects an input stream and applies a label to the output. Consider a block that routes an input stream to one or more output ports. Consider a block that detects a start of frame in a stream and forwards that chunk of memory as an output message. Pothos allows users to create these kind of blocks efficiently without implying memory copies.
+There are a class of processing blocks whose ancillary task is passive because it does not involve muting memory. Consider a block that inspects an input stream and applies a label to the output. Consider a block that routes an input stream to one or more output ports. Consider a block that detects a start of frame in a stream and forwards that chunk of memory as an output message. Pothos allows users to create these kind of blocks efficiently without requiring memory copies.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Buffer manager
@@ -145,18 +145,19 @@ Buffer manager
 
 A buffer manager is a pool of buffers associated with every output port.
 A buffer manager can present a variety of underlying buffer mechanics,
-while providing a simple and consistent buffer interface to the block.
+while providing a simple and consistent queue-like interface to the block.
 
 **Generic memory slabs:**
 The default manager is simply a pool of several slab-allocated buffers from malloc.
 
 **Circularly mapped memory:**
-Doubly-mapped or circularly-mapped memory is a popular optimization to continuously feed blocks that have a rolling input window (example FIR filter). These algorithm would suffer from discontiguous memory.
+Doubly-mapped or circularly-mapped memory is a popular optimization to continuously feed blocks that have a rolling input window (example FIR filter).
+These algorithms would suffer from operating on discontiguous memory.
 Fortunately, there is a circularly-mapped implementation of the buffer manager specifically for this use-case.
 
 **DMA driver provided memory:**
 Devices can provide pools or slabs of driver allocated memory through a custom buffer manager.
-This buffer manager can be installed into the output port of the DMA source block or the output port of the block upstream to the DMA sink block.
+This buffer manager can be installed into the output port of the DMA source block or the output port of the block upstream to the DMA sink block - which is done automatically by the API hooks.
 
 Examples of projects with custom buffer managers for DMA drivers:
 
@@ -171,4 +172,7 @@ A buffer accumulator is a queue of buffers associated with every input port.
 The buffer accumulator is not an ordinary queue.
 It handles reassembly of contiguous chunks of memory,
 and deals with the memory wrap-around from the circular buffer.
+
 The goal is to provide the biggest contigious memory regions possible for the consumer.
+For example, if two buffer arrive into the queue and the second buffer starts where the last buffer ends, they are logically part of a larger contiguous piece of available memory.
+The buffer accumulator will store a single larger buffer to present to the block.
