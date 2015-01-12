@@ -19,6 +19,8 @@ Terminology
 Actor model
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_actors.png
+
 The `Actor model`_ is the conceptual basis for concurrent computation in the Pothos scheduler.
 Every processing block fundamentally behaves as an actor in the system.
 The actor model gives us a design methodology and concurrency model
@@ -32,6 +34,8 @@ to make assumptions that guarantee thread-safety and parallelism.
 Thread pools
 ---------------------------------------------------------------------
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadpool.png
+
 Thread pools are groups of threads that execute useful work among a set of blocks.
 Thread pools are highly configurable and different thread pools can be associated with different sets of actors.
 This allows users to carefully configure and partition processing resources.
@@ -40,6 +44,8 @@ This allows users to carefully configure and partition processing resources.
 Thread per block default
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadperactor.png
+
 By default, every block is created with a thread pool of one thread.
 This model is known as "thread-per-block" and is generally regarded as a safe default with very little side-effects.
 This is because every block can potentially perform work simultaneously so long as they have input/output resources available.
@@ -47,6 +53,8 @@ This is because every block can potentially perform work simultaneously so long 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Many threads many blocks
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadsMN.png
 
 A thread pool with M threads can be applied to N blocks.
 
@@ -61,6 +69,8 @@ we are now missing an opportunity for one of those cores to be working.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Advanced thread options
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadoptions.png
 
 Thread pools are not only configurable in terms of the number of threads.
 Each thread pool has additional configuration options such as priority, affinity, and scheduling mechanics.
