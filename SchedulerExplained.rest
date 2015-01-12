@@ -37,8 +37,7 @@ Thread pools
 .. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_threadpool.png
 
 Thread pools are groups of threads that execute useful work among a set of blocks.
-Thread pools are highly configurable and different thread pools can be associated with different sets of actors.
-This allows users to carefully configure and partition processing resources.
+Thread pools are highly configurable and different thread pools can be associated with different sets of blocks. This allows users to carefully configure and partition processing resources.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Thread per block default
