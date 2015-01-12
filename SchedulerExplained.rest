@@ -105,7 +105,7 @@ this continuous stream is actually composed of discrete message buffers.
 Atomic queues
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Every port on every port has a queue for each type of data like buffers, labels, slots, and arbitrary messages.
+Every input and output port has multiple queues, once for each type of data like buffers, labels, slots, and arbitrary messages.
 Each queue is protected by its own spin lock which allows for very fast and efficient exchange of data without the need to make system calls into the OS.
 The assumption is that the chance for contention is small for any individual queue.
 
@@ -126,6 +126,8 @@ These resources automatically replenish when upstream consumers release all refe
 ---------------------------------------------------------------------
 Buffer management
 ---------------------------------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/wiki/pothosware/pothos-library/images/schedex_buffermanager.png
 
 Flexible buffer management is one of the highlights of Pothos.
 The goal of buffer management is to make the best use of memory possible,
