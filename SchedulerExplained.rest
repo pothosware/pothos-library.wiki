@@ -158,6 +158,11 @@ Fortunately, there is a circularly-mapped implementation of the buffer manager s
 Devices can provide pools or slabs of driver allocated memory through a custom buffer manager.
 This buffer manager can be installed into the output port of the DMA source block or the output port of the block upstream to the DMA sink block.
 
+Examples of projects with custom buffer managers for DMA drivers:
+
+* https://github.com/pothosware/pothos-zynq/wiki
+* https://github.com/pothosware/pothos-opencl/wiki
+
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Buffer accumulator
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
