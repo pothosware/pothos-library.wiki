@@ -916,12 +916,12 @@ That means that message output ports can call slots,
 and that signals can send to message input ports.
 This flexibility allows users to handle slots in the work()
 function rather than through a registered slot handler;
-or to send signals through the postMessage() interface.
+or to emit signals through the postMessage() interface.
 
 Handling a slot as an input message:
 ::
 
-    //The signal's argument will appear in the message queue,
+    //A signal emitter's arguments will appear in the message queue,
     //as long as there is no registered handler for this slot.
     //DO NOT this->registerSlot("mySlotHandler")!
     //DO NOT this->registerCall("mySlotHandler")!
@@ -941,7 +941,7 @@ Handling a slot as an input message:
         }
     }
 
-Posting a signal as an output message:
+Emitting a signal as an output message:
 ::
 
     void work(void)
@@ -951,7 +951,7 @@ Posting a signal as an output message:
         std::vector<Pothos::Object> args;
         args.emplace_back(42);
 
-        //send the argument vector through postMessage()
+        //emit the signal's argument vector
         auto signalPort = this->input("mySignalPort");
         signalPort->postMessage(args);
     }
