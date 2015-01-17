@@ -906,6 +906,56 @@ a slot to trigger a readback signal from an arbitrary registered call.
         }
     };
 
+^^^^^^^^^^^^^^^^^^^^^^^
+Mixing with messages
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Signals and slots actually operate through the messaging infrastructure,
+and can be easily interfaced with the messaging API.
+That means that message output ports can call slots,
+and that signals can send to message input ports.
+This flexibility allows users to handle slots in the work()
+function rather than through a registered slot handler;
+or to send signals through the postMessage() interface.
+
+Handling a slot as an input message:
+::
+
+    //The signal's argument will appear in the message queue,
+    //as long as there is no registered handler for this slot.
+    //DO NOT this->registerSlot("mySlotHandler")!
+    //DO NOT this->registerCall("mySlotHandler")!
+
+    void work(void)
+    {
+        auto slotHandlerPort = this->input("mySlotHandler");
+        if (slotHandlerPort->hasMessage())
+        {
+            auto msg = slotHandlerPort->popMessage();
+
+            //the message is always a vector of opaque arguments
+            auto args = msg.extract<std::vector<Pothos::Object>>();
+
+            //cast the argument carefully (depends on upstream signal)
+            auto arg0 = args.at(0).convert<int>();
+        }
+    }
+
+Posting a signal as an output message:
+::
+
+    void work(void)
+    {
+        //create the opaque argument vector
+        //The downstream slot handler should take a single integer argument.
+        std::vector<Pothos::Object> args;
+        args.emplace_back(42);
+
+        //send the argument vector through postMessage()
+        auto signalPort = this->input("mySignalPort");
+        signalPort->postMessage(args);
+    }
+
 ---------------------------------------------------------------------
 Buffer access API
 ---------------------------------------------------------------------
