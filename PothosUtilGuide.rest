@@ -227,7 +227,7 @@ and the user will probably not directly encounter it. However, it is documented 
 The doc-parse option takes a list of files and writes JSON to stdout:
 ::
 
-    PothosUtil --doc-parse ~/src/pothos/pothos-blocks/packet/*
+    PothosUtil --doc-parse source1.hpp source2.cpp
 
     [
         {
@@ -242,11 +242,11 @@ The doc-parse option takes a list of files and writes JSON to stdout:
 Or specify an output file for the JSON markup:
 ::
 
-    PothosUtil --doc-parse ~/src/pothos/pothos-blocks/packet/* --output=/tmp/desc.json
+    PothosUtil --doc-parse source1.hpp source2.cpp --output=/tmp/desc.json
 
 Or specify a plugin registry CPP source:
 ::
 
-    PothosUtil --doc-parse ~/src/pothos/pothos-blocks/packet/* --output=/tmp/pluginDocs.cpp
+    PothosUtil --doc-parse source1.hpp source2.cpp --output=/tmp/pluginDocs.cpp
 
 .. _`Block Description Markup`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
