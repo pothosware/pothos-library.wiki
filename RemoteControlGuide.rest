@@ -24,7 +24,7 @@ To avoid crashing the server, clients connect to the server
 and then automatically spawn another server to actually interact with.
 Its the second server which will susceptible to crashing when buggy objects are instantiated.
 
-Spawn the proxy server on the defeault port, bind to all interfaces:
+Spawn the proxy server on the default port, bind to all interfaces:
 ::
 
     PothosUtil --proxy-server=""
