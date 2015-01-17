@@ -30,6 +30,35 @@ Query various information about the Pothos install, like directories and version
     Dev Library Path: /opt/usr/lib
 
 ---------------------------------------------------------------------
+Viewing the plugin tree
+---------------------------------------------------------------------
+
+The plugin tree is a directory-like structure containing Pothos plugins loaded from modules at initialization time. Plugins can be any thing from unit tests, to data type converters, to processing blocks, just to name a few. The entire tree or sub-paths of the tree can be viewed from the command line with PothosUtil.
+
+View the entire plugin tree:
+::
+
+    PothosUtil --plugin-tree
+    /
+    /managed {N6Pothos8CallableE}
+    /managed/Pothos
+    /managed/Pothos/System
+    /managed/Pothos/System/Logger {N6Pothos12ManagedClassE}
+    /managed/Pothos/System/HostInfo {N6Pothos12ManagedClassE}
+    /managed/Pothos/System/NumaInfo {N6Pothos12ManagedClassE}
+    ...... and so on  .......
+
+View a plugin sub-tree:
+::
+
+    PothosUtil --plugin-tree=/proxy/environment
+    /proxy/environment
+    /proxy/environment/managed {N6Pothos8CallableE}
+    /proxy/environment/java {N6Pothos8CallableE} [/opt/usr/lib/Pothos/modules/proxy/environment/libJavaSupport.so]
+    /proxy/environment/python {N6Pothos8CallableE} [/opt/usr/lib/Pothos/modules/proxy/environment/libPythonSupport.so]
+
+
+---------------------------------------------------------------------
 Querying device info
 ---------------------------------------------------------------------
 
