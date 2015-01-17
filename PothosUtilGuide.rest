@@ -83,6 +83,21 @@ Or dump that information to file for scripting purposes:
 Running a proxy server
 ---------------------------------------------------------------------
 
+The proxy server is used for the remote topology feature to interact with object on a remote host.
+You can read more about the proxy server on the `Remote Control Guide`_ wiki page.
+
+.. _`Remote Control Guide`: https://github.com/pothosware/pothos-library/wiki/RemoteControlGuide
+
+Spawn the proxy server on the default port, bind to all interfaces:
+::
+
+    PothosUtil --proxy-server=""
+
+Spawn the proxy server, specify port, and bind address:
+::
+
+    PothosUtil --proxy-server="tcp://10.10.10.1:12345"
+
 ---------------------------------------------------------------------
 Running unit tests
 ---------------------------------------------------------------------
