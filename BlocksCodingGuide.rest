@@ -1115,3 +1115,73 @@ or to indicate to the topology conditions under which the domain is incompatible
             throw Pothos::PortDomainError();
         }
     };
+
+---------------------------------------------------------------------
+Advanced scheduling
+---------------------------------------------------------------------
+
+Most blocks operate on input and produce output, all within the domain of the scheduler.
+However, some of the most interesting blocks routinely step outside of this paradigm.
+And you, the author, will need to understand some of the intricacies of the scheduler,
+and how to effectively deal with these situations.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Sleeping in the work function
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A block may need to acquire read or write access to an external resource like a network socket.
+Acquiring this access may be a blocking operation which sleeps on a system call like select() or poll().
+Here-in lies the problem with blocking in the work() function:
+Every block is an "actor" in the `Actor model`_ protected with sequential access.
+Whenever a block is stuck inside of its work() function,
+its also not handling external function calls or slots.
+
+The way we have selected to mitigate the sleep issue in the Pothos scheduler
+is to provide a specified maximum sleep time to the work() function.
+Blocks that require sleeping should use the specified sleep time as a timeout.
+
+A timeout example:
+::
+
+    void work(void)
+    {
+        const long timeoutUs = this->workInfo().maxTimeoutNs/1000;
+        const int ret = _device->readStream(_stream, buffs.data(), numElems, flags, timeNs, timeoutUs);
+        //TODO handle data or handle timeout
+    }
+
+* For additional information about the scheduler, checkout the `Scheduler Explained`_ wiki page.
+
+.. _`Actor model`: http://en.wikipedia.org/wiki/Actor_model
+.. _`Scheduler Explained`: https://github.com/pothosware/pothos-library/wiki/SchedulerExplained
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Yield and work stimulus/response
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+There is a very simple stimulus-response relationship
+that determines when the work() function get called by the scheduler.
+The scheduler only call's into the block's work() function
+when resources arrive at one the input or output ports,
+when an external function call was made on the block,
+or the block previously had successfully consumed or produced resources.
+If there is no stimulus, then the work function is not called.
+
+Consider the above "timeout" example; if the blocking call times-out,
+then work() must return immediately because it has reached its maximum alloted sleep time.
+We would like the scheduler to call the block's work function again ASAP.
+However, the scheduler will not call work() again since we have not produced or consumed any resources.
+
+Enter the Block::yield() function; yield is an internally generated stimulus.
+It simply the flags the block so that work() is called again.
+
+The timeout example revisited:
+::
+
+    void work(void)
+    {
+        const long timeoutUs = this->workInfo().maxTimeoutNs/1000;
+        const int ret = _device->readStream(_stream, buffs.data(), numElems, flags, timeNs, timeoutUs);
+        if (ret == SOAPY_SDR_TIMEOUT) return this->yield();
+        //TODO handle data
+    }
