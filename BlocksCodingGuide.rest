@@ -907,7 +907,7 @@ a slot to trigger a readback signal from an arbitrary registered call.
     };
 
 ^^^^^^^^^^^^^^^^^^^^^^^
-Mixing with messages
+Message interoperability
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 Signals and slots actually operate through the messaging infrastructure,
