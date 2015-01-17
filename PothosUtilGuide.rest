@@ -131,6 +131,58 @@ Spawn the proxy server, specify port, and bind address:
 Running unit tests
 ---------------------------------------------------------------------
 
+Unit tests are registered into the plugin tree with the POTHOS_TEST_BLOCK() macro from Pothos/Testing.hpp.
+PothosUtil can run all unit tests in the tree, a sub-tree of unit tests, or individual unit tests.
+PothosUtil --self-tests is used to run multiple unit tests in the plugin tree.
+This option runs each unit test in a sub-process so if a unit test crashes the process,
+then the rest of the unit tests will continue to run.
+The PothosUtil --self-test1 us used to run a single unit test in the same process as the PothosUtil application itself.
+Users can see prints to stdout/stderr and run gdb on this invocation to debug the test.
+
+Running all available unit tests:
+::
+
+    PothosUtil --self-tests
+    Testing /object/tests/test_object_equals... success!
+    Testing /object/tests/test_object_value... success!
+    Testing /object/tests/test_object_throw... success!
+    Testing /object/tests/test_object_mutable... success!
+    Testing /object/tests/test_object_mutable_copy_assigns... success!
+    Testing /object/tests/test_convert_numbers... success!
+    Testing /object/tests/test_convert_complex... success!
+    ...... and so on  .......
+
+Running unit tests from a sub-tree:
+::
+
+    PothosUtil --self-tests=/proxy/python
+    Testing /proxy/python/tests/test_basic_types... success!
+    Testing /proxy/python/tests/test_compare_to... success!
+    Testing /proxy/python/tests/test_containers... success!
+    Testing /proxy/python/tests/test_call_module... success!
+    Testing /proxy/python/tests/test_serialization... success!
+    Testing /proxy/python/tests/python_module_import... success!
+    Testing /proxy/python/tests/test_python_module... success!
+    Testing /proxy/python/tests/test_python_block... success!
+    Testing /proxy/python/tests/test_signals_and_slots... success!
+
+    All 9 tests passed!
+
+Running a single unit test:
+::
+
+    PothosUtil --self-test1=/proxy/python/tests/test_serialization
+    Testing /proxy/python/tests/test_serialization... 
+    serialization::archive
+    Pothos::Object<Pothos::Proxy>pythoniishisbye0
+    success!
+
+Running a single unit test with GDB:
+::
+
+    gdb --args PothosUtil --self-test1=/proxy/python/tests/test_serialization
+    #type run at the (gdb) prompt...
+
 ---------------------------------------------------------------------
 JSON Topology runner
 ---------------------------------------------------------------------
