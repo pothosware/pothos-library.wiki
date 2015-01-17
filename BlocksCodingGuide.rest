@@ -1146,11 +1146,11 @@ A timeout example:
     void work(void)
     {
         const long timeoutUs = this->workInfo().maxTimeoutNs/1000;
-        const int ret = _device->readStream(_stream, buffs.data(), numElems, flags, timeNs, timeoutUs);
+        const int ret = _device->readStream(_stream, timeoutUs);
         //TODO handle data or handle timeout
     }
 
-* For additional information about the scheduler, checkout the `Scheduler Explained`_ wiki page.
+* For additional information, checkout the `Scheduler Explained`_ wiki page.
 
 .. _`Actor model`: http://en.wikipedia.org/wiki/Actor_model
 .. _`Scheduler Explained`: https://github.com/pothosware/pothos-library/wiki/SchedulerExplained
@@ -1161,7 +1161,7 @@ Yield and work stimulus/response
 
 There is a very simple stimulus-response relationship
 that determines when the work() function get called by the scheduler.
-The scheduler only call's into the block's work() function
+The scheduler only calls into the block's work() function
 when resources arrive at one the input or output ports,
 when an external function call was made on the block,
 or the block previously had successfully consumed or produced resources.
@@ -1181,7 +1181,7 @@ The timeout example revisited:
     void work(void)
     {
         const long timeoutUs = this->workInfo().maxTimeoutNs/1000;
-        const int ret = _device->readStream(_stream, buffs.data(), numElems, flags, timeNs, timeoutUs);
+        const int ret = _device->readStream(_stream, timeoutUs);
         if (ret == SOAPY_SDR_TIMEOUT) return this->yield();
         //TODO handle data
     }
