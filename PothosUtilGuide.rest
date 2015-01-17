@@ -184,7 +184,7 @@ Running a single unit test with GDB:
     #type run at the (gdb) prompt...
 
 ---------------------------------------------------------------------
-JSON Topology runner
+Running a JSON topology
 ---------------------------------------------------------------------
 
 PothosUtil can create and execute a topology from a JSON description,
@@ -216,3 +216,37 @@ Dump the performance metrics to file:
 ---------------------------------------------------------------------
 Block description parser
 ---------------------------------------------------------------------
+
+Processing blocks generally have inline `Block Description Markup`_
+within their code to document the functionality,
+and to describe its features to the graphical tools.
+PothosUtil can parse this inline markup into a structured JSON format for consumption by the graphical tools.
+This capability of PothosUtil is automatically called by the POTHOS_MODULE_UTIL() CMake function,
+and the user will probably not directly encounter it. However, it is documented here:
+
+The doc-parse option takes a list of files and writes JSON to stdout:
+::
+
+    PothosUtil --doc-parse ~/src/pothos/pothos-blocks/packet/*
+
+    [
+        {
+            "args" : [
+                "dtype",
+                "operation"
+            ],
+            "calls" : [
+                {
+    ...... and so on  .......
+
+Or specify an output file for the JSON markup:
+::
+
+    PothosUtil --doc-parse ~/src/pothos/pothos-blocks/packet/* --output=/tmp/desc.json
+
+Or specify a plugin registry CPP source:
+::
+
+    PothosUtil --doc-parse ~/src/pothos/pothos-blocks/packet/* --output=/tmp/pluginDocs.cpp
+
+.. _`Block Description Markup`: https://github.com/pothosware/pothos-library/wiki/BlockDescriptionMarkup
