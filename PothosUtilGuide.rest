@@ -187,6 +187,32 @@ Running a single unit test with GDB:
 JSON Topology runner
 ---------------------------------------------------------------------
 
+PothosUtil can create and execute a topology from a JSON description,
+and even dump performance metrics to file.
+The format for the JSON description is documented in the Pothos/Topology.hpp header file.
+
+Run a topology from file:
+::
+
+    PothosUtil --run-topology ~/Desktop/benchmark.json
+    >>> Create Topology: /home/jblum/Desktop/benchmark.json
+    >>> Running topology, press CTRL+C to exit
+
+Run a topology for a fixed duration:
+::
+
+    PothosUtil --run-duration=20 --run-topology ~/Desktop/benchmark.json
+    >>> Create Topology: /home/jblum/Desktop/benchmark.json
+    >>> Running topology for 20 seconds
+
+Dump the performance metrics to file:
+::
+
+    PothosUtil --run-duration=20 --output=/tmp/stats.json --run-topology ~/Desktop/benchmark.json
+    >>> Create Topology: /home/jblum/Desktop/benchmark.json
+    >>> Running topology for 20 seconds
+    >>> Dumping stats: /tmp/stats.json
+
 ---------------------------------------------------------------------
 Block description parser
 ---------------------------------------------------------------------
