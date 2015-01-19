@@ -30,6 +30,21 @@ to make assumptions that guarantee thread-safety and parallelism.
 * Each block has an internal state with protected sequential access.
 * Each block has the ability to send and receive messages to other blocks.
 
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Performing work
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A block is called to perform work only when there is a stimulous event.
+A stimulous event can be a resource becoming available to an input or output port,
+an external function call being made on the block,
+or a self-stimulous from a prior work event producing or consuming resources.
+A particular block's work implementation decides if the available resources
+are acceptable to perform useful computation.
+If not the block can simply exit the work routine,
+and remain inactive until the next stimulous occurs.
+These simple event-driven rules combined with the feedback mechanism from the block
+result in the all of the complexity of interactions occuring within the topology.
+
 ---------------------------------------------------------------------
 Thread pools
 ---------------------------------------------------------------------
