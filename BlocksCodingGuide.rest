@@ -1210,7 +1210,7 @@ Yield and work stimulus/response
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 There is a very simple stimulus-response relationship
-that determines when the work() function get called by the scheduler.
+that determines when the work() function gets called by the scheduler.
 The scheduler only calls into the block's work() function
 when resources arrive at one the input or output ports,
 when an external function call was made on the block,
