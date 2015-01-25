@@ -435,16 +435,16 @@ Examples:
 
     void work(void)
     {
-        const auto &workInfo = this->workInfo();
+        const auto &workInfo = this->workInfo;
 
         //need a vector of pointers, one per port?
-        auto inputPointers = workInfo.inputPointers();
+        auto inputPointers = workInfo.inputPointers;
 
         //the minimum number of elements across all input ports?
-        size_t minInElements = workInfo.minInElements();
+        size_t minInElements = workInfo.minInElements;
 
         //the minimum number of elements across all ports?
-        size_t minElements = workInfo.minElements();
+        size_t minElements = workInfo.minElements;
     }
 
 
