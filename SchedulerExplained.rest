@@ -102,7 +102,7 @@ The yield option modifies the scheduling mechanics by selecting whether to wait 
 or to spin in userspace until data becomes available. Spinning can reduce latency at the expense of wasting processor cycles and heat.
 
 * See `Thread pool args documentation`_ for more information
-.. _`Thread pool args documentation`: http://pothosware.github.io/pothos/classPothos_1_1ThreadPoolArgs.html
+.. _`Thread pool args documentation`: http://pothosware.github.io/pothos/doxygen/latest/classPothos_1_1ThreadPoolArgs.html
 
 ---------------------------------------------------------------------
 Message passing
