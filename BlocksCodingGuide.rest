@@ -105,13 +105,14 @@ CMakeLists.txt
         TARGET MyBlock                #a unique name for this module
         SOURCES MyBlock.cpp           #sources used in this project
         DESTINATION MyCustomBlocks    #a subdirectory for installed modules
+        ENABLE_DOCS                   #scanning for documentation markup
     )
 
 Notes:
 
 * Read the `documentation for POTHOS_MODULE_UTIL()`_ for additional details
 
-.. _`documentation for POTHOS_MODULE_UTIL()`: https://github.com/pothosware/pothos-library/blob/master/cmake/Modules/PothosUtil.cmake
+.. _`documentation for POTHOS_MODULE_UTIL()`: https://github.com/pothosware/pothos-library/blob/master/cmake/PothosUtil.cmake
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Block desciptions
