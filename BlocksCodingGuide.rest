@@ -96,7 +96,7 @@ CMakeLists.txt
     project(MyBlock)
     enable_language(CXX)
 
-    find_package(Pothos CONFIG REQUIRE)
+    find_package(Pothos CONFIG REQUIRED)
 
     ########################################################################
     # Module setup
