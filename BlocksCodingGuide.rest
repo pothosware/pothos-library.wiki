@@ -362,7 +362,7 @@ Reading and consuming
         auto inputPort0 = this->input(0);
 
         //get a pointer to the input buffer as floats
-        auto inputBuffer0 = inputPort0->buffer.as<const float *>();
+        auto inputBuffer0 = inputPort0->buffer().as<const float *>();
 
         //how many elements are in this buffer?
         const size_t numElems = inputPort0->elements();
@@ -398,7 +398,7 @@ Writing and producing
         auto outputPort0 = this->output(0);
 
         //get a pointer to the output buffer as floats
-        auto outputBuffer0 = outputPort0->buffer.as<float *>();
+        auto outputBuffer0 = outputPort0->buffer().as<float *>();
 
         //how many elements are in this buffer?
         const size_t numElems = outputPort0->elements();
