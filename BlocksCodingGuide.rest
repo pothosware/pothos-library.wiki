@@ -170,7 +170,8 @@ Windows Visual Studio example:
 
     mkdir my_build_directory
     cd my_build_directory
-    cmake path_to_source_directory -DCMAKE_INSTALL_PREFIX="C:/Program Files/PothosSDR"
+    cmake path_to_source_directory ^
+        -DCMAKE_INSTALL_PREFIX="C:/Program Files/PothosSDR"
     cmake --build . --config RelWithDebInfo
     cmake --build . --config RelWithDebInfo --target install
 
