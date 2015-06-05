@@ -154,9 +154,9 @@ Building and installing
 
 Use the CMake utilities to configure, build, and install the new block.
 CMake works on all sorts of platforms, and can be used with various GUI and command line tools.
-Below is a simple example of calling into CMake from the terminal in a UNIX-like environment.
+Below is a simple example of calling into CMake and building the project from the terminal.
 
-Example:
+Unix Makefiles example:
 ::
 
     mkdir my_build_directory
@@ -164,6 +164,15 @@ Example:
     cmake path_to_source_directory
     make
     sudo make install
+
+Windows Visual Studio example:
+::
+
+    mkdir my_build_directory
+    cd my_build_directory
+    cmake path_to_source_directory
+    cmake --build . --config RelWithDebInfo
+    cmake --build . --config RelWithDebInfo --target install
 
 ^^^^^^^^^^^^^^^^^^^^^^^
 Instantiating blocks
