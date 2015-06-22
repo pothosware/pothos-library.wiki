@@ -577,12 +577,8 @@ Example propagateLabels() inside class inherited from Block:
         auto output = this->output(0);
         for (const auto &label : input->labels())
         {
-            auto newLabel = label;
-
             //calculate for a 1:2 ratio between this input and output0
-            newLabel.index *= 2;
-
-            output->postLabel(newLabel);
+            output->postLabel(label.toAdjusted(2, 1));
         }
     }
 
