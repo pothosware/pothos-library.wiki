@@ -585,7 +585,7 @@ Example propagateLabels() inside class inherited from Block:
 Notes:
 
 * The input->labels() iterator contains only labels associated with consumed elements
-* The index calculation performs a multiplication into the output port domain
+* The toAdjusted() calculation performs a multiplication into the output port domain
 * The output port is accessed through a conventional Block API call
 * A label is posted to the output port though the same postLabel() API call
 * If labels are not posted to outputs, then they are dropped entirely in this block
