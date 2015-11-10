@@ -176,6 +176,28 @@ Possible values for preview:
 * disable - never show the preview
 * valid - only show when the value is non-empty/non-zero
 * invalid - only show when the value is empty/zero
+* when - a conditional preview based on other parameters
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Conditional preview
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In the following example uses the **when** keyword for a conditional preview.
+It takes a key word argument "enum" which specifies the name of another parameter;
+and takes a list of arguments which represent values for the enum parameter
+for which the preview will be visible.
+
+The modArg parameter will only have a preview shown when opType
+is set to the values "FOO" or "BAR",
+and will be hidden when the opType is set to "BAZ":
+::
+
+     * |param opType [Operation] Some operation enumeration.
+     * |option [Foo Operation] "FOO"
+     * |option [Bar Operation] "BAR"
+     * |option [Baz Operation] "BAZ"
+
+     * |param modArg [Modifier Arg] An optional argument for Foo and Bar modes.
+     * |preview when(enum=opType, "FOO", "BAR")
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Calls: setter vs initializer
