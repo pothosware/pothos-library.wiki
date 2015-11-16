@@ -1275,7 +1275,7 @@ However, when a method is called as a slot in an active topology,
 the scheduler will catch the exception and send a message to the logger.
 
 In this example, setMode() throws an InvalidArgumentException when the mode string is not recognized.
-The exception contains the name of the block's class, the method name, the parameter, and a helpful message.
+The exception contains the name of the block's class, the method name, the parameter, and a helpful message:
 ::
 
     void setMode(const std::string &mode)
@@ -1288,7 +1288,11 @@ The exception contains the name of the block's class, the method name, the param
         {
             //setup mode bar
         }
-        else throw Pothos::InvalidArgumentException("MyBlock::setMode("+mode+")", "unknown mode");
+        else
+        {
+            throw Pothos::InvalidArgumentException(
+                "MyBlock::setMode("+mode+")", "unknown mode");
+        }
     }
 
 **Throwing in activate()**
@@ -1302,12 +1306,16 @@ when the block's work() function will not be able to operate.
 After throwing, the block will remain inactive.
 
 In this example, the file path was never configured on the BinaryFileSource.
-The activate() method checked the configuration of the block before allowing work().
+The activate() method checked the configuration of the block before allowing work():
 ::
 
     void activate(void)
     {
-        if (_path.empty()) throw Pothos::FileException("BinaryFileSource", "empty file path");
+        if (_path.empty())
+        {
+            throw Pothos::FileException(
+                "BinaryFileSource", "empty file path");
+        }
         //Open the file here and other stuff...
     }
 
@@ -1332,12 +1340,7 @@ By default, log messages are printed to stdout; and to the message window when u
 .. _`Poco's logging framework`: http://pocoproject.org/slides/110-Logging.pdf
 .. _`Poco logging docs`: http://pocoproject.org/docs/Poco.Logger.html
 
-In this example, the block logs a warning about a suboptimal condition.
-Poco::Logger::get(path) retrieves a hierarchical logger object;
-the hierarchy can be used to filter log messages from specific sources.
-The poco_warning_f1() macro sends a warning log message to the specified logger.
-Here, f1 specifies the macro that takes one argument for the %f rate below.
-Read more from the `Poco logging docs`_.
+In this example, the block logs a warning about a suboptimal condition:
 ::
 
     void setBazRate(const double rate)
@@ -1348,3 +1351,9 @@ Read more from the `Poco logging docs`_.
                 "Baz Rate < 2.0! Things will look bad with Baz Rate %f", rate);
         }
     }
+
+Poco::Logger::get(path) retrieves a hierarchical logger object;
+the hierarchy can be used to filter log messages from specific sources.
+The poco_warning_f1() macro sends a warning log message to the specified logger.
+Here, f1 specifies the macro that takes one argument for the %f rate below.
+Read more from the `Poco logging docs`_.
