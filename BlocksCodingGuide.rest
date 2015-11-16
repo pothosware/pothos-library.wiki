@@ -1246,3 +1246,105 @@ The timeout example revisited:
         if (ret == SOAPY_SDR_TIMEOUT) return this->yield();
         //TODO handle data
     }
+
+---------------------------------------------------------------------
+Exceptions and logging
+---------------------------------------------------------------------
+
+This section will help users to effectively use
+exceptions and logging to indicate failure,
+warn about suboptimal conditions,
+communication state, and to help with debugging.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Throwing exceptions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Pothos comes with a `family of exceptions`_ that are more or less std::exception with extra information.
+The extra information, such as who is throwing the exception, helps to generate better error messages,
+and ultimately helps the user to track down problems.
+
+.. _`family of exceptions`: https://pothosware.github.io/pothos/doxygen/latest/classPothos_1_1Exception.html
+
+**Throwing in a method**
+
+Generally speaking, class methods should throw when they are presented with invalid parameters.
+When a block is being configured, the exception will bubble up the caller.
+For the GUI, this exception will show up in the parameters editor.
+However, when a method is called as a slot in an active topology,
+the scheduler will catch the exception and send a message to the logger.
+
+In this example, setMode() throws an InvalidArgumentException when the mode string is not recognized.
+The exception contains the name of the block's class, the method name, the parameter, and a helpful message.
+::
+
+    void setMode(const std::string &mode)
+    {
+        if (mode == "FOO")
+        {
+            //setup mode foo
+        }
+        else if (mode == "BAR")
+        {
+            //setup mode bar
+        }
+        else throw Pothos::InvalidArgumentException("MyBlock::setMode("+mode+")", "unknown mode");
+    }
+
+**Throwing in activate()**
+
+The activate() method is called on every block prior to the topology becoming active.
+Users can overload a block's activate() function to finalize the state of a block
+or to validate the configuration of a block prior to work() being called.
+
+We recommend that block implementations throw an exception in activate()
+when the block's work() function will not be able to operate.
+After throwing, the block will remain inactive.
+
+In this example, the file path was never configured on the BinaryFileSource.
+The activate() method checked the configuration of the block before allowing work().
+::
+
+    void activate(void)
+    {
+        if (_path.empty()) throw Pothos::FileException("BinaryFileSource", "empty file path");
+        //Open the file here and other stuff...
+    }
+
+**Throwing in work()**
+
+Blocks may throw in their work() function for any number of reasons such as:
+hardware errors, out of memory, buggy implementations, unrecognized input data.
+Any exceptions thrown in work() will be caught by the scheduler and sent to the logger.
+Throwing in work() has no side-effects from the perspective of the scheduler,
+however individual block implementations may need to consider their internal state when throwing.
+An alternative and more nuanced approach might be to use logging in work() instead of exceptions.
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Using logging
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The logging facilities can be used anywhere to indicate messages to the user
+with varying levels of severity such was warnings, errors, and debug messages.
+Pothos uses `Poco's logging framework`_ to create, route, and deliver logging messages.
+By default, log messages are printed to stdout; and to the message window when using the GUI.
+
+.. _`Poco's logging framework`: http://pocoproject.org/slides/110-Logging.pdf
+.. _`Poco logging docs`: http://pocoproject.org/docs/Poco.Logger.html
+
+In this example, the block logs a warning about a suboptimal condition.
+Poco::Logger::get(path) retrieves a hierarchical logger object;
+the hierarchy can be used to filter log messages from specific sources.
+The poco_warning_f1() macro sends a warning log message to the specified logger.
+Here, f1 specifies the macro that takes one argument for the %f rate below.
+Read more from the `Poco logging docs`_.
+::
+
+    void setBazRate(const double rate)
+    {
+        if (rate < 2.0)
+        {
+            poco_warning_f1(Poco::Logger::get("MyBlock.setBazRate"),
+                "Baz Rate < 2.0! Things will look bad with Baz Rate %f", rate);
+        }
+    }
